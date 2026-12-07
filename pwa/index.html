@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#141311">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="คิวพัคแชยอง">
+  <title>คิวออนไลน์ | พัคแชยอง Hair Studio</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="pwa.mjs"></script>
+  <script type="module" src="customer.mjs"></script>
+</head>
+<body>
+  <header class="top"><div class="top-inner">
+    <a class="brand" href="./"><img src="assets/icon-192.png" alt=""><span>พัคแชยอง Hair Studio</span></a>
+    <a href="install.html" class="button" data-install-link>ติดตั้งแอป</a>
+  </div></header>
+  <main>
+    <div class="heading">
+      <h1>คิวหน้าร้าน</h1>
+      <span class="live" id="connection" role="status">กำลังเชื่อมต่อ</span>
+    </div>
+    <div class="grid">
+      <section class="panel hero" aria-labelledby="current-label">
+        <div class="row spread wrap">
+          <h2 id="current-label">กำลังตัด</h2>
+          <span class="status" id="status">รอข้อมูลคิว</span>
+        </div>
+        <strong class="hero-number" id="current">—</strong>
+        <p class="hero-meta" id="current-meta"></p>
+      </section>
+      <section class="panel" aria-labelledby="waiting-label">
+        <div class="row spread">
+          <h2 id="waiting-label">รายการรอ</h2>
+          <span class="subtle" id="count">—</span>
+        </div>
+        <ol class="queue-list" id="waiting"></ol>
+        <p class="queue-note subtle" id="empty">กำลังโหลดคิวหน้าร้าน</p>
+        <p class="queue-note subtle small" id="timing" hidden></p>
+      </section>
+    </div>
+  </main>
+  <footer><div class="footer-inner">
+    <span>รับบัตรคิวที่ร้าน · โทรถามคิวได้ · งดจองคิว</span>
+    <a href="https://jedjedf-del.github.io/pakchaeyoung-queue/pakchaeyoung-IG-customer-gallery-v3.html">ทรงผม ราคา และข้อมูลร้าน</a>
+  </div></footer>
+</body>
+</html>

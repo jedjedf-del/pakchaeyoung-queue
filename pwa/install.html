@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#141311">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>ติดตั้งแอป | พัคแชยอง Hair Studio</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="pwa.mjs"></script>
+</head>
+<body>
+  <header class="top"><div class="top-inner">
+    <a class="brand" href="./"><img src="assets/icon-192.png" alt=""><span>พัคแชยอง Hair Studio</span></a>
+    <a href="./" class="button">ดูคิวหน้าร้าน</a>
+  </div></header>
+  <main class="stack">
+    <div class="row"><img class="install-icon" src="assets/icon-192.png" alt=""><div>
+      <h1>ติดตั้งแอปคิว</h1>
+      <p class="subtle">เปิดดูคิวได้จากหน้าจอหลักของมือถือ</p>
+    </div></div>
+    <div class="panel" id="native-install" hidden>
+      <button type="button" id="install" class="primary">ติดตั้งแอป</button>
+    </div>
+    <p id="install-status" role="status" hidden></p>
+    <div class="grid">
+      <section class="panel">
+        <h2>Android · Chrome</h2>
+        <ol class="install-steps">
+          <li>เปิดหน้านี้ใน Chrome</li>
+          <li>กดเมนู ⋮ แล้วเลือก <strong>ติดตั้งแอป</strong> หรือ <strong>เพิ่มลงในหน้าจอหลัก</strong></li>
+        </ol>
+      </section>
+      <section class="panel">
+        <h2>iPhone · Safari</h2>
+        <ol class="install-steps">
+          <li>เปิดหน้าคิวใน Safari แล้วแตะ <strong>แชร์</strong></li>
+          <li>เลือก <strong>เพิ่มไปยังหน้าจอโฮม</strong> เปิด <strong>เปิดเป็นเว็บแอป</strong> หากมีตัวเลือกนี้ แล้วแตะ <strong>เพิ่ม</strong></li>
+        </ol>
+      </section>
+    </div>
+    <p class="subtle small">หากสแกนผ่าน LINE ให้เลือกเปิดใน Chrome หรือ Safari ก่อนติดตั้ง</p>
+  </main>
+</body>
+</html>
