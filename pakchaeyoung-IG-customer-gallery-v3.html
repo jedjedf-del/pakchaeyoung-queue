@@ -41,6 +41,7 @@ const db=getFirestore(app);
 const el=id=>document.getElementById(id);
 const number=n=>String(n).replace(/^0+(?=\d+$)/,"");
 let latest=null;
+const queueClock=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Bangkok",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
 const minutesRemaining=x=>{
  const duration=Number(x?.minutes)||35;
  const start=Number(x?.startedAt);
@@ -70,15 +71,19 @@ function render(){
  el("timingStatus").textContent=s.paused?"ร้านกำลังพัก • เวลารออาจเพิ่มขึ้น":overdue?"คิวปัจจุบันใช้เวลาเกินประมาณการ • เวลารออาจเพิ่มขึ้น":"เวลารอเป็นเพียงการประมาณการ";
  el("queue").replaceChildren();
  if(!waiting.length)el("queue").textContent="ยังไม่มีคิวรอ";
+ const estimateFrom=Date.now();
  let ahead=current?minutesRemaining(current):0;
  for(const x of waiting){
   const d=document.createElement("div");d.className="item";
   const title=document.createElement("div");title.textContent="คิว "+number(x.ticket ?? x.n)+" • รอบ "+(x.round ?? 1)+(x.nickname?" • "+x.nickname:"")+" — รอเรียก";
   const time=document.createElement("div");time.className="waittime";
-  time.textContent=(s.paused?"อย่างน้อยประมาณ ":"ประมาณ ")+ahead+" นาที";
+  const canEstimateStart=!s.paused&&!overdue&&(!current||Number(current.startedAt)>0)&&Number.isFinite(ahead)&&ahead>=0;
+  time.textContent=canEstimateStart?"คาดว่าเริ่มตัด "+queueClock.format(estimateFrom+ahead*60000)+" น.":"ยังประเมินเวลาเริ่มตัดไม่ได้";
+  const remaining=document.createElement("div");remaining.className="hint";
+  remaining.textContent=(s.paused?"รออย่างน้อยประมาณ ":"รออีกประมาณ ")+ahead+" นาที";
   const hint=document.createElement("div");hint.className="hint";
   hint.textContent=s.paused?"กำลังพัก เวลารอจริงอาจนานขึ้น":overdue?"คิวปัจจุบันเกินเวลาแล้ว อาจต้องรอนานขึ้น":"เวลารอโดยประมาณ • ปรับทุก 1 นาที";
-  d.append(title,time,hint);el("queue").appendChild(d);
+  d.append(title,time,remaining,hint);el("queue").appendChild(d);
   ahead+=Number(x.minutes)||35;
  }
 }
