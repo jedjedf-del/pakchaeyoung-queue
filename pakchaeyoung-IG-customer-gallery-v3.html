@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>พัคแชยอง Hair Studio • คิวออนไลน์</title><link rel="stylesheet" href="./queue-ui/theme.css"></head>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>พัคแชยอง Hair Studio • คิวออนไลน์</title><link rel="stylesheet" href="./queue-ui/theme.css"><style>.queue-local-time{display:inline-flex;align-items:center;gap:.4em;margin-top:5px;padding:3px 8px;border:1px solid #917347;border-radius:999px;background:#17120f;color:#f8dfad;font-size:13px;font-weight:650;line-height:1.35;white-space:nowrap}.queue-local-time[hidden]{display:none}.queue-local-time time{font-variant-numeric:tabular-nums}@media(max-width:600px){.queue-local-time{font-size:11px;margin-top:4px;padding:2px 7px}}</style></head>
 <body><main id="home"><header class="hero">
-  <div class="brand"><img class="seal" src="queue-ui/art/customer-logo.png.svg" alt=""><div><strong>พัคแชยอง Hair Studio</strong><small>ตัดผมชายสไตล์เกาหลี</small></div></div>
+  <div class="brand"><img class="seal" src="queue-ui/art/customer-logo.png.svg" alt=""><div><strong>พัคแชยอง Hair Studio</strong><small>ตัดผมชายสไตล์เกาหลี</small><span class="queue-local-time" id="shop-clock" hidden>เวลาตอนนี้ <time id="shop-clock-value"></time> น.</span></div></div>
   <div class="headline"><img class="heading-icon" src="queue-ui/art/customer-title.png.svg" alt=""><div><h1>คิวออนไลน์</h1><p>เช็กคิวร้านแบบเรียลไทม์ | ไม่ต้องโทรถาม</p></div></div>
 </header><div id="live">
   <section class="stats" aria-label="สถานะคิว">
@@ -96,4 +96,4 @@ onSnapshot(doc(db,"shopQueue","main"),snap=>{
  el("queue").textContent="กรุณาตรวจสอบการเชื่อมต่อและสิทธิ์ Firebase";
  console.error(err);
 });
-</script></body></html>
+</script><script>(()=>{const badge=document.getElementById("shop-clock"),output=document.getElementById("shop-clock-value");if(!badge||!output)return;const fmt=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Bangkok",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});let timer;function tick(){clearTimeout(timer);const now=new Date();const value=fmt.format(now);output.textContent=value;output.dateTime=value;badge.hidden=false;timer=setTimeout(tick,60000-now.getTime()%60000+100);}tick();document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick();});})();</script></body></html>
