@@ -1,51 +1,36 @@
-<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>พัคแชยอง • เจ้าของร้าน V2 ทดลอง</title><style>
-:root{color-scheme:dark}*{box-sizing:border-box}body{background:#101010;color:#f3dfaa;font-family:system-ui,sans-serif;margin:0 auto;padding:18px;max-width:680px}h1{text-align:center;font-size:25px}button{background:#c9a653;color:#161616;border:0;border-radius:9px;padding:12px;margin:4px;font-size:15px;font-weight:bold;cursor:pointer}button:disabled{opacity:.4}button.secondary{background:#333;color:#f3dfaa;border:1px solid #a88a47}.card{border:1px solid #a88a47;border-radius:14px;padding:15px;margin:12px 0}small{color:#ddd}input,select{padding:11px;border-radius:8px;border:1px solid #a88a47;background:#252525;color:white;font-size:16px;max-width:100%}input{display:block;width:100%;margin:9px 0}p{line-height:1.5}.hidden{display:none!important}.status{padding:9px;border-radius:8px;background:#29251b}.warn{color:#ffd4a5}.row{display:flex;flex-wrap:wrap;align-items:center;gap:5px}.queueitem{border-bottom:1px solid #444;padding:9px 0}#notice{white-space:pre-wrap}
-
-
-/* Instagram-inspired bright theme — presentation only; queue logic unchanged */
-:root{color-scheme:light!important;--pink:#f72585;--purple:#8224e3;--orange:#ff8a34;--ink:#29213f}
-html{min-height:100%;background:#fff7fb}
-body{background:radial-gradient(ellipse at 3% 2%,#ffd1ec 0%,transparent 42%),radial-gradient(ellipse at 100% 5%,#ffe3b3 0%,transparent 38%),linear-gradient(180deg,#fff7fc,#fff 65%,#fff4fb)!important;color:var(--ink)!important;font-family:system-ui,'Noto Sans Thai',sans-serif!important;min-height:100vh}
-h1{background:linear-gradient(110deg,#fc318f 7%,#fa6b43 47%,#9225e8 95%);color:#fff!important;border-radius:24px;padding:26px 12px 18px;margin:0 0 12px;box-shadow:0 12px 30px #e9428c35;text-shadow:0 2px 6px #8c225633;letter-spacing:.2px}
-h1+p,.sub{color:#695b79!important}
-.card{background:#ffffffed!important;border:1px solid #f6cce5!important;border-radius:24px!important;box-shadow:0 8px 28px #bf4b9220!important;padding:20px!important}
-h2,h3{color:#642b81!important}
-button{background:linear-gradient(110deg,#ff9b34,#f72e91 52%,#8c30e8)!important;color:white!important;border:0!important;border-radius:14px!important;padding:13px 15px!important;box-shadow:0 4px 12px #e5418d36!important;transition:filter .2s}
-button:disabled{opacity:.4!important;box-shadow:none!important}
-button.secondary{background:#f6edf8!important;color:#673e83!important;border:1px solid #edcce9!important;box-shadow:none!important}
-#issue{background:linear-gradient(115deg,#ff7c45,#fb297e)!important}
-#start{background:linear-gradient(115deg,#a932eb,#6834df)!important}
-#finish{background:linear-gradient(115deg,#15c77e,#08a86b)!important}
-#skip{background:linear-gradient(115deg,#8490a8,#59657d)!important}
-#status{color:#d82b83!important}
-.status{background:#fff0f9!important;border:1px solid #f6d1e7!important;color:#7b3169!important;border-radius:14px!important}
-.warn{color:#c32954!important}
-small,.label,.hint{color:#776c81!important}
-input,select{background:#fff!important;color:#362745!important;border:1px solid #e9b3d8!important;border-radius:12px!important}
-.queueitem{border-bottom:1px solid #f4d9e8!important}
-#summary{background:#fff0f9;border-radius:13px;padding:12px;font-weight:650;margin-top:10px}
-#duration{font-weight:800;color:#bf278a!important;border:2px solid #efb2d6!important}
-.big{font-size:clamp(76px,18vw,116px)!important;line-height:1.2;background:linear-gradient(115deg,#ff8a37,#f02b89 52%,#8d2bdf);background-clip:text;-webkit-background-clip:text;color:transparent!important;text-align:center;text-shadow:none!important}
-.num{color:#d32e8d!important}
-.item{background:linear-gradient(110deg,#fff0f9,#fff8f0)!important;border:1px solid #f9d8eb!important;border-radius:16px!important}
-.waittime{color:#bc2d91!important}
-#current{filter:drop-shadow(0 5px 10px #ef74ad25)}
-#count{font-size:38px!important}
-#timingStatus{margin-top:12px!important}
-@media(max-width:440px){body{padding:12px!important}h1{font-size:24px!important}.card{padding:17px!important}button{margin:4px 3px!important;font-size:14px!important}}
-
-
-.nickname-entry{background:linear-gradient(115deg,#fff3f9,#fff8ef);border:1px solid #f4cbe2;border-radius:16px;padding:14px;margin:14px 0 10px}.nickname-entry label{display:block;font-weight:800;color:#aa277b;margin-bottom:7px}.nickname-entry input{margin:0 0 7px;width:100%;font-size:17px}.nickname-entry small{display:block;line-height:1.5}
-</style></head><body><h1>♛ พัคแชยอง Hair Studio</h1><p style="text-align:center">ระบบจัดการคิว • จับเวลาตัดจริง • ซิงก์ข้อมูลผ่าน Firebase</p>
-<div class="card" id="login"><h2>เข้าสู่ระบบสำหรับร้าน</h2><p>ใช้บัญชีที่สร้างไว้ใน Firebase Authentication</p><label>อีเมล<input id="email" type="email" autocomplete="username" placeholder="อีเมล"></label><label>รหัสผ่าน<input id="password" type="password" autocomplete="current-password" placeholder="รหัสผ่าน"></label><button id="signin">เข้าสู่ระบบ</button><p><small>เฉพาะบัญชีที่ได้รับอนุญาตตามกฎ Firestore เท่านั้นที่จัดการคิวได้</small></p></div>
-<div id="notice" class="status">กำลังโหลดระบบ...</div>
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>พัคแชยอง • หน้าช่าง</title><link rel="stylesheet" href="./queue-ui/theme.css"></head>
+<body class="staff"><main id="home"><header class="hero">
+  <div class="brand"><img class="seal" src="queue-ui/art/staff-logo.png.svg" alt=""><div><strong>พัคแชยอง Hair Studio</strong><small>ระบบจัดการคิว (สำหรับช่าง)</small></div></div>
+  <div class="headline"><img class="heading-icon" src="queue-ui/art/staff-title.png.svg" alt=""><div><h1>หน้าช่าง</h1><p>จัดการคิว · อัปเดตสถานะ · ดูยอดวันนี้</p></div></div>
+</header><div class="panel login" id="login"><h2>เข้าสู่ระบบสำหรับร้าน</h2><p>ใช้บัญชี Firebase Authentication ของร้าน</p><label>อีเมล<input id="email" type="email" autocomplete="username"></label><label>รหัสผ่าน<input id="password" type="password" autocomplete="current-password"></label><button id="signin" class="primary">เข้าสู่ระบบ</button></div>
+<p id="notice" class="status" role="status">กำลังโหลดระบบ…</p>
 <div id="app" class="hidden">
-<div class="card"><div id="dateLabel" class="status" style="margin-bottom:12px;font-weight:750">วันที่: กำลังโหลด...</div><h2 id="status">—</h2><div id="summary"></div><div id="timerInfo" class="status" style="margin:10px 0">เวลาตัดจริง: —</div><div class="nickname-entry"><label for="nickname">ชื่อเล่นลูกค้า (ไม่บังคับ)</label><input id="nickname" maxlength="24" autocomplete="off" placeholder="เช่น บอส, ต้น, นัท"><small>ชื่อเล่นจะแสดงบนหน้าดูคิวของลูกค้าด้วย • ไม่ควรใส่ชื่อจริงหรือเบอร์โทร</small></div><div id="roundInfo" class="status"></div><button id="newRound" class="secondary">เริ่มรอบใหม่</button><button id="issue">+ ออกบัตรคิว</button><button id="start">เรียกคิวถัดไป</button><button id="finish">ตัดเสร็จ</button><button id="skip">ข้ามคิว</button></div>
-<div class="card"><h3>ระยะเวลาตัดผม</h3><p><small>เลือกเวลาก่อนออกบัตรคิวใหม่ หรือเปลี่ยนเวลาคิวที่กำลังตัดได้</small></p><select id="duration"><option>25</option><option selected>35</option><option>40</option><option>50</option></select> นาที <p><button id="pause">พักชั่วคราว</button><button id="resume">เปิดรับคิวต่อ</button><button id="closeDay">ปิดรับคิววันนี้</button></p></div>
-<div class="card"><h3>คิวรอ / คิวข้าม</h3><div id="queue"></div></div>
-<div class="card"><button id="backup" class="secondary">ดาวน์โหลดสำรองข้อมูลคิวออนไลน์</button><button id="reset" class="secondary">เริ่มวันใหม่ (รีเซ็ตเลขคิว)</button><button id="signout" class="secondary">ออกจากระบบ</button><p><small>ข้อมูลเดิมที่เก็บไว้ในเครื่องยังไม่ถูกย้ายหรือถูกลบ • อย่าเพิ่งใช้กับลูกค้าจริงจนกว่าจะทดสอบสองเครื่องสำเร็จ</small></p></div>
-</div>
-<script type="module">
+  <section class="stats" aria-label="สถานะคิว">
+    <article class="stat green"><div class="stat-label"><img src="queue-ui/art/staff-stat-1.png.svg" class="ico" alt=""><span>คิววันนี้</span></div><strong id="statTotal">—</strong><span class="unit">คิว</span></article>
+    <article class="stat gold"><div class="stat-label"><img src="queue-ui/art/staff-stat-2.png.svg" class="ico" alt=""><span>กำลังตัด</span></div><strong id="statActive">—</strong><span class="unit">คิว</span></article>
+    <article class="stat blue"><div class="stat-label"><img src="queue-ui/art/staff-stat-3.png.svg" class="ico" alt=""><span>รอคิว</span></div><strong id="statWaiting">—</strong><span class="unit">คิว</span></article>
+    <article class="stat violet"><div class="stat-label"><img src="queue-ui/art/staff-stat-4.png.svg" class="ico" alt=""><span>เสร็จแล้ว</span></div><strong id="statDone">—</strong><span class="unit">คิว</span></article>
+  </section>
+  <section class="panel" id="queueSection">
+    <div class="section-head"><h2><img src="queue-ui/art/staff-list.png.svg" class="section-icon" alt="">รายการคิววันนี้ <small>(เรียลไทม์)</small></h2><span id="status"></span></div>
+    <div class="staff-meta"><div id="dateLabel"></div><div id="roundInfo"></div><div id="summary"></div><div id="timerInfo"></div></div>
+    <div id="queue" class="table"></div>
+  </section>
+  <section class="panel staff-controls" id="controls" aria-label="จัดการคิว">
+    <div class="staff-fields"><label for="nickname">ชื่อเล่นลูกค้า (ไม่บังคับ)<input id="nickname" maxlength="24" autocomplete="off"></label>
+    <label for="duration">ระยะเวลาตัดผม (นาที)<select id="duration"><option>25</option><option selected>35</option><option>40</option><option>50</option></select></label></div>
+    <div class="tiles staff-tiles">
+      <button id="issue" class="tile"><img src="queue-ui/art/staff-tile-1.png.svg" class="ico" alt=""><span>เพิ่มคิวใหม่<small>Walk-in</small></span></button>
+      <button id="start" class="tile"><img src="queue-ui/art/staff-title.png.svg" class="ico" alt=""><span>เรียกคิวถัดไป</span></button>
+      <button id="finish" class="tile"><img src="queue-ui/art/staff-stat-4.png.svg" class="ico" alt=""><span>ตัดเสร็จ</span></button>
+    </div>
+    <div class="control-actions">
+      <button id="skip" class="outline">ข้ามคิว</button><button id="newRound" class="outline">เริ่มรอบใหม่</button><button id="pause" class="outline">พักชั่วคราว</button><button id="resume" class="outline">เปิดรับคิวต่อ</button><button id="closeDay" class="outline">ปิดรับคิววันนี้</button><button id="backup" class="outline">ดาวน์โหลดสำรองข้อมูลคิวออนไลน์</button><button id="reset" class="outline">เริ่มวันใหม่ (รีเซ็ตเลขคิว)</button><button id="signout" class="outline">ออกจากระบบ</button>
+    </div>
+  </section>
+  <nav class="owner-nav" aria-label="เมนูหน้าช่าง"><a href="#home"><img src="queue-ui/art/staff-nav-1.png.svg" class="nav-icon" alt="">หน้าหลัก</a><a href="#queueSection"><img src="queue-ui/art/staff-nav-2.png.svg" class="nav-icon" alt="">รายการคิว</a><a href="#controls"><img src="queue-ui/art/staff-nav-3.png.svg" class="nav-icon" alt="">จัดการคิว</a></nav>
+</div></main><script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js';
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js';
 import {getFirestore,doc,onSnapshot,runTransaction} from 'https://www.gstatic.com/firebasejs/12.4.0/firebase-firestore.js';
@@ -70,10 +55,52 @@ $('dateLabel').textContent='วันที่ข้อมูลคิว: '+s.d
 $('roundInfo').textContent='รอบ '+(s.round ?? 1)+' • บัตรถัดไป '+nextTicket(s)+' • คนที่ '+s.next+' ของวัน';
 $('summary').textContent='กำลังตัด: '+(cur?ticketLabel(cur)+(cur.nickname?' • '+cur.nickname:''):'—')+' | รอ '+w.length+' คิว'+(s.day!==today()?' | ข้อมูลวันที่ '+s.day:'');
 if(cur && document.activeElement!==$('duration'))$('duration').value=cur.minutes;updateTimer();
-$('queue').replaceChildren();const arr=s.items.filter(x=>['waiting','skipped'].includes(x.state));if(!arr.length){const t=document.createElement('small');t.textContent='ไม่มีคิวรอ';$('queue').append(t)}
-for(const x of arr){const p=document.createElement('div');p.className='queueitem';const label=document.createElement('span');label.textContent='คิว '+ticketLabel(x)+' — '+(x.state==='skipped'?'ข้ามคิว':'รอ')+(x.nickname?' • '+x.nickname:'')+' ';p.append(label);
-const cancel=document.createElement('button');cancel.textContent='ยกเลิก';cancel.className='secondary';cancel.onclick=()=>{if(confirm('ยกเลิกคิว '+ticketLabel(x)+'?'))act('cancel',x.n)};p.append(cancel);
-if(x.state==='skipped'){const restore=document.createElement('button');restore.textContent='กลับมาแล้ว';restore.onclick=()=>act('restore',x.n);p.append(restore)}$('queue').append(p)}
+
+$('statTotal').textContent=s.items.length;
+$('statActive').textContent=Number(Boolean(cur));
+$('statWaiting').textContent=w.length;
+$('statDone').textContent=s.items.filter(x=>x.state==='done').length;
+const queue=$('queue');
+queue.replaceChildren();
+const visible=[cur,...s.items.filter(x=>['waiting','skipped'].includes(x.state))].filter(Boolean);
+const node=(tag,text,className)=>{
+  const element=document.createElement(tag);
+  if(text)element.textContent=text;
+  if(className)element.className=className;
+  return element;
+};
+const header=node('div',null,'row head');
+for(const label of ['คิว','รอบ / ลูกค้า','เวลาตัด','สถานะ','จัดการ'])header.append(node('span',label));
+if(visible.length)queue.append(header);
+else queue.append(node('p','ไม่มีคิวที่กำลังตัดหรือรอ','empty'));
+for(const x of visible){
+  const active=x===cur,skipped=x.state==='skipped';
+  const row=node('div',null,active?'row active':'row');
+  const details=node('div',null,'who');
+  details.append(node('strong',x.nickname||'Walk-in'),node('small','รอบ '+(x.round ?? 1)+' • คนที่ '+x.n+' ของวัน'));
+  const actions=node('div',null,'actions');
+  if(active){
+    const finish=node('button','เสร็จแล้ว','primary');
+    finish.onclick=()=>act('finish');
+    actions.append(finish);
+  }else{
+    const cancel=node('button','ยกเลิก','outline');
+    cancel.onclick=()=>{if(confirm('ยกเลิกคิว '+ticketLabel(x)+'?'))act('cancel',x.n)};
+    actions.append(cancel);
+    if(skipped){
+      const restore=node('button','กลับมาแล้ว','outline');
+      restore.onclick=()=>act('restore',x.n);
+      actions.append(restore);
+    }else if(x===w[0]&&!cur){
+      const start=node('button','เริ่มตัด','primary');
+      start.onclick=()=>act('start');
+      actions.append(start);
+    }
+  }
+  row.append(node('strong',String(x.ticket ?? x.n).replace(/^0+(?=\d+$)/,''),'num'),details,
+    node('span',(Number(x.minutes)||35)+' นาที','eta'),node('span',active?'กำลังตัด':skipped?'ข้ามคิว':'รอคิว','state'),actions);
+  queue.append(row);
+}
 for(const b of document.querySelectorAll('#app button'))b.disabled=busy||!connected;
 }
 async function act(type,arg){if(busy||!connected)return;busy=true;render();try{await runTransaction(db,async tx=>{
