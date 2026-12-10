@@ -1,4 +1,6 @@
-import { bangkokDay, normalize, publicView, statusText, ticket } from './queue.mjs';
+import { publicView, statusText, ticket } from './queue.mjs';
+
+import { asLocalQueue } from '../queue-public.mjs';
 
 const $ = id => document.getElementById(id);
 const clock = new Intl.DateTimeFormat('th-TH', {
@@ -58,7 +60,7 @@ try {
   ]);
   onSnapshot(connectQueue().queue, { includeMetadataChanges: true }, snapshot => {
     try {
-      state = snapshot.exists() ? normalize(snapshot.data(), bangkokDay()) : null;
+      state = snapshot.exists() ? asLocalQueue(snapshot.data()) : null;
       connection = snapshot.metadata.fromCache ? 'loading' : 'live';
     } catch {
       connection = 'error';
@@ -72,3 +74,4 @@ try {
   connection = 'error';
   render();
 }
+

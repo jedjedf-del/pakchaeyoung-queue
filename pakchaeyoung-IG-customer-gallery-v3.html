@@ -23,23 +23,20 @@
 <script type="module" src="./queue-ui/menus.js"></script></main><script type="module">
 import {initializeApp} from
 "https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js";
-import {getFirestore,doc,onSnapshot} from
+import {getFirestore,connectFirestoreEmulator,doc,onSnapshot} from
 "https://www.gstatic.com/firebasejs/12.4.0/firebase-firestore.js";
 
+import {decodeWaiting} from './queue-public.mjs';
+const demo = location.hostname === '127.0.0.1' || location.hostname === 'localhost';
 const app=initializeApp({
- projectId:"pakchaeyoung-queue"
+ projectId:demo?"demo-pakchaeyoung":"pakchaeyoung-queue"
 });
 const db=getFirestore(app);
+if(demo)connectFirestoreEmulator(db,'127.0.0.1',8080);
 const el=id=>document.getElementById(id);
 const number=n=>String(n).replace(/^0+(?=\d+$)/,"");
 let latest=null;
 const queueClock=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Bangkok",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
-const minutesRemaining=x=>{
- const duration=Number(x?.minutes)||35;
- const start=Number(x?.startedAt);
- if(!Number.isFinite(start)||start<=0)return duration;
- return Math.max(0,duration-Math.floor((Date.now()-start)/60000));
-};
 function render(){
  const s=latest;
  if(!s)return;
@@ -52,38 +49,37 @@ function render(){
  }
  el("status").textContent=s.closed?"ปิดรับคิววันนี้":s.paused?"พักชั่วคราว":"เปิดรับคิว";
 
- const items=Array.isArray(s.items)?s.items:[];
- const waiting=items.filter(x=>x.state==="waiting")
-  .sort((a,b)=>(a.priority||0)-(b.priority||0)||a.n-b.n);
+ const waiting=decodeWaiting(s.waiting);
  el("count").textContent=waiting.length;
- const current=items.find(x=>x.n===s.current);
+ const current=s.current;
  el("current").textContent=current?number(current.ticket ?? current.n):"—";
  el("currentName").textContent=current?"รอบ "+(current.round ?? 1):"";
- const overdue=!!(current?.startedAt && Date.now()-Number(current.startedAt)>(Number(current.minutes)||35)*60000);
+ const overdue=Boolean(current?.estimateEndAt && Date.now()>current.estimateEndAt);
  el("timingStatus").textContent=s.paused?"ร้านกำลังพัก • เวลารออาจเพิ่มขึ้น":overdue?"คิวปัจจุบันใช้เวลาเกินประมาณการ • เวลารออาจเพิ่มขึ้น":"เวลารอเป็นเพียงการประมาณการ";
  el("queue").replaceChildren();
  if(!waiting.length)el("queue").textContent="ยังไม่มีคิวรอ";
  const estimateFrom=Date.now();
- let ahead=current?minutesRemaining(current):0;
- el("firstWait").textContent=waiting.length ? String(ahead) : "—";
+ const baseWait=current ? (current.estimateEndAt ? Math.max(0,Math.ceil((current.estimateEndAt-estimateFrom)/60000)) : current.estimateMinutes) : 0;
+ el("firstWait").textContent=waiting.length ? String(baseWait) : "—";
  for(const x of waiting){
+  const ahead=baseWait+x.offsetMinutes;
   const d=document.createElement("div");d.className="ticket";
   const title=document.createElement("strong");title.textContent=number(x.ticket ?? x.n);
   const round=document.createElement("span");round.textContent="คิวที่ • รอบ "+(x.round ?? 1);
   const time=document.createElement("div");time.className="waittime";
-  const canEstimateStart=!s.paused&&!overdue&&(!current||Number(current.startedAt)>0)&&Number.isFinite(ahead)&&ahead>=0;
+  const canEstimateStart=!s.paused&&!overdue&&(!current||current.estimateEndAt>0)&&Number.isFinite(ahead)&&ahead>=0;
   time.textContent=canEstimateStart?"คาดว่าเริ่มตัด "+queueClock.format(estimateFrom+ahead*60000)+" น.":"ยังประเมินเวลาเริ่มตัดไม่ได้";
   const remaining=document.createElement("div");remaining.className="hint";
   remaining.textContent=(s.paused?"รออย่างน้อยประมาณ ":"รออีกประมาณ ")+ahead+" นาที";
   const hint=document.createElement("div");hint.className="hint";
   hint.textContent=s.paused?"กำลังพัก เวลารอจริงอาจนานขึ้น":overdue?"คิวปัจจุบันเกินเวลาแล้ว อาจต้องรอนานขึ้น":"เวลารอโดยประมาณ • ปรับทุก 1 นาที";
   d.append(round,title,time,remaining,hint);el("queue").appendChild(d);
-  ahead+=Number(x.minutes)||35;
+
  }
 }
 setInterval(render,15000);
 
-onSnapshot(doc(db,"shopQueue","main"),snap=>{
+onSnapshot(doc(db,"shopQueuePublic","main"),snap=>{
  if(!snap.exists()){
   latest=null;el("status").textContent="ยังไม่มีข้อมูลคิว";
   el("current").textContent="—";el("currentName").textContent="";el("count").textContent="0";el("firstWait").textContent="—";
@@ -92,8 +88,10 @@ onSnapshot(doc(db,"shopQueue","main"),snap=>{
  latest=snap.data();render();
 },err=>{
  latest=null;
+ el("current").textContent="—";el("currentName").textContent="";el("count").textContent="—";el("firstWait").textContent="—";el("timingStatus").textContent="";
  el("status").textContent="ยังอ่านข้อมูลคิวไม่ได้";
  el("queue").textContent="กรุณาตรวจสอบการเชื่อมต่อและสิทธิ์ Firebase";
  console.error(err);
 });
 </script><script>(()=>{const badge=document.getElementById("shop-clock"),output=document.getElementById("shop-clock-value");if(!badge||!output)return;const fmt=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Bangkok",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});let timer;function tick(){clearTimeout(timer);const now=new Date();const value=fmt.format(now);output.textContent=value;output.dateTime=value;badge.hidden=false;timer=setTimeout(tick,60000-now.getTime()%60000+100);}tick();document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick();});})();</script></body></html>
+
