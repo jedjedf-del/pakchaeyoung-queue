@@ -24,30 +24,31 @@
       <button id="finish" class="tile"><img src="queue-ui/art/staff-stat-4.png.svg" class="ico" alt=""><span>ตัดเสร็จ</span></button>
     </div>
     <div class="control-actions">
-      <button id="skip" class="outline">ข้ามคิว</button><button id="newRound" class="outline">เริ่มรอบใหม่ (เริ่มเลข 1)</button><button id="pause" class="outline">พักชั่วคราว</button><button id="resume" class="outline">เปิดรับคิวต่อ</button><button id="closeDay" class="outline">ปิดรับคิววันนี้</button><button id="backup" class="outline">ดาวน์โหลดสำรองข้อมูลคิวออนไลน์</button><button id="reset" class="outline">เริ่มวันใหม่ (รีเซ็ตเลขคิว)</button><button id="signout" class="outline">ออกจากระบบ</button>
+      <button id="skip" class="outline">ข้ามคิว</button><button id="syncPublic" class="outline">ซิงก์หน้าลูกค้า</button><button id="newRound" class="outline">เริ่มรอบใหม่ (เริ่มเลข 1)</button><button id="pause" class="outline">พักชั่วคราว</button><button id="resume" class="outline">เปิดรับคิวต่อ</button><button id="closeDay" class="outline">ปิดรับคิววันนี้</button><button id="backup" class="outline">ดาวน์โหลดสำรองข้อมูลคิวออนไลน์</button><button id="reset" class="outline">เริ่มวันใหม่ (รีเซ็ตเลขคิว)</button><button id="signout" class="outline">ออกจากระบบ</button>
     </div>
   </section>
   <nav class="owner-nav" aria-label="เมนูหน้าช่าง"><a href="#home"><img src="queue-ui/art/staff-nav-1.png.svg" class="nav-icon" alt="">หน้าหลัก</a><a href="#queueSection"><img src="queue-ui/art/staff-nav-2.png.svg" class="nav-icon" alt="">รายการคิว</a><a href="#controls"><img src="queue-ui/art/staff-nav-3.png.svg" class="nav-icon" alt="">จัดการคิว</a></nav>
 </div></main><script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js';
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js';
-import {getFirestore,doc,onSnapshot,runTransaction} from 'https://www.gstatic.com/firebasejs/12.4.0/firebase-firestore.js';
+import {getAuth,connectAuthEmulator,onAuthStateChanged,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js';
+import {getFirestore,connectFirestoreEmulator,doc,onSnapshot,runTransaction} from 'https://www.gstatic.com/firebasejs/12.4.0/firebase-firestore.js';
 const firebaseConfig={apiKey:'AIzaSyBHl0bgvwRxvp4tJkIoQiBD_tpSr6OTfao',authDomain:'pakchaeyoung-queue.firebaseapp.com',projectId:'pakchaeyoung-queue',storageBucket:'pakchaeyoung-queue.firebasestorage.app',messagingSenderId:'432679835961',appId:'1:432679835961:web:3a3b63d953b9d0757af0e8',measurementId:'G-C5GV1WPG2P'};
-const firebase=initializeApp(firebaseConfig),auth=getAuth(firebase),db=getFirestore(firebase);
+const demo = location.hostname === '127.0.0.1' || location.hostname === 'localhost';
+const firebase=initializeApp(demo ? {apiKey:'demo-key',projectId:'demo-pakchaeyoung'} : firebaseConfig),auth=getAuth(firebase),db=getFirestore(firebase);
+if(demo){connectAuthEmulator(auth,'http://127.0.0.1:9099');connectFirestoreEmulator(db,'127.0.0.1',8080);}
 // ใช้เอกสารกลางหนึ่งฉบับสำหรับร้าน เพื่อไม่ชนกับเอกสารทดสอบเดิมใน collection queues
+import {projectQueue} from './queue-public.mjs';
+import {blank as blankForDay,nextTicket,canStartRound,waiting,transition} from './queue-owner.mjs';
 const ref=doc(db,'shopQueue','main');
+const publicRef=doc(db,'shopQueuePublic','main');
 const $=id=>document.getElementById(id);const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-const blank=()=>({day:today(),next:1,items:[],current:null,paused:false,closed:false,pauseUntil:null});
+const blank=()=>blankForDay(today());
 const mins=ms=>Math.max(0,Math.ceil(ms/60000));let state=null,unsub=null,busy=false,connected=false;
 function notice(msg,bad=false){$('notice').textContent=msg;$('notice').className='status'+(bad?' warn':'')}
-function nextTicket(s) {
- return s.next - (s.roundStart ?? 1) + 1;
-}
-const canStartRound=s=>s.current==null && !s.items.some(x=>['serving','waiting','skipped'].includes(x.state)) && nextTicket(s)>1;
 function ticketLabel(x) {
  return (x.ticket ?? x.n) + ' (รอบ ' + (x.round ?? 1) + ')';
 }
-function waiting(s){return s.items.filter(x=>x.state==='waiting').sort((a,b)=>(a.priority||0)-(b.priority||0)||a.n-b.n)}
+
 function updateTimer(){if(!state)return;const cur=state.items.find(x=>x.n===state.current);const el=$('timerInfo');if(!cur){el.textContent='เวลาตัดจริง: — | เวลารอโดยประมาณ: '+state.items.filter(x=>x.state==='waiting').reduce((a,x)=>a+(Number(x.minutes)||35),0)+' นาที';return;}const elapsed=cur.startedAt?mins(Date.now()-cur.startedAt):0;const remaining=Math.max(0,(Number(cur.minutes)||35)-elapsed);const queued=state.items.filter(x=>x.state==='waiting').reduce((a,x)=>a+(Number(x.minutes)||35),0);el.textContent='คิว '+ticketLabel(cur)+' • ใช้ไป '+elapsed+' นาที / ตั้งไว้ '+cur.minutes+' นาที'+(elapsed>cur.minutes?' • เกิน '+(elapsed-cur.minutes)+' นาที':'')+' • คิวถัดไปคาดว่ารอ '+remaining+' นาที';}
 function render(){if(!state)return;const s=state;const cur=s.items.find(x=>x.n===s.current),w=waiting(s);
 $('dateLabel').textContent='วันที่ข้อมูลคิว: '+s.day+' (เวลาไทย)'+(s.day!==today()?' • ข้อมูลวันก่อน โปรดสำรองและเริ่มวันใหม่':'');$('status').textContent=s.closed?'ปิดรับคิววันนี้':s.paused?'พักชั่วคราว':'เปิดรับคิว';
@@ -102,29 +103,10 @@ for(const b of document.querySelectorAll('#app button'))b.disabled=busy||!connec
 $('newRound').disabled=busy||!connected||s.day!==today()||!canStartRound(s);
 }
 async function act(type,arg){if(busy||!connected)return;busy=true;render();try{await runTransaction(db,async tx=>{
-const snap=await tx.get(ref);let s=snap.exists()?snap.data():blank();s=structuredClone(s);if(!Array.isArray(s.items))throw Error('ข้อมูลคิวไม่ถูกต้อง');
-if(s.day!==today()&&type!=='reset')throw Error('ข้อมูลเป็นวันก่อน กรุณาตรวจสอบแล้วกดเริ่มวันใหม่');
-const cur=()=>s.items.find(x=>x.n===s.current);
-switch(type){
-case 'newRound':
- if ((s.round ?? 1) !== arg) throw Error('รอบคิวเปลี่ยนแล้ว กรุณาดูเลขรอบล่าสุด');
- if (!canStartRound(s)) throw Error('ยังเริ่มรอบใหม่ไม่ได้: จัดการคิวเดิมให้หมดก่อน');
- s.round = arg + 1;
- s.roundStart = s.next;
- break;
-case 'issue':{const duration=Number(arg?.minutes),nickname=String(arg?.nickname||'').trim().slice(0,24);if(![25,35,40,50].includes(duration))throw Error('เวลาไม่ถูกต้อง');if(s.paused||s.closed)throw Error('กำลังพักหรือปิดรับคิว');const ticket=nextTicket(s);s.items.push({ticket,round:s.round ?? 1,n:s.next++,state:'waiting',minutes:duration,nickname,created:Date.now()});break;}
-case 'start':if(s.current!==null)throw Error('กรุณากดตัดเสร็จหรือข้ามคิวก่อน');{const x=waiting(s)[0];if(!x)throw Error('ไม่มีคิวรอ');x.state='serving';x.startedAt=Date.now();s.current=x.n;}break;
-case 'finish':{const x=cur();if(!x)throw Error('ยังไม่มีคิวที่กำลังตัด');x.state='done';x.finishedAt=Date.now();x.actualMinutes=x.startedAt?Math.max(0,Math.round((x.finishedAt-x.startedAt)/60000)):null;s.current=null;}break;
-case 'skip':{const x=cur();if(!x)throw Error('ยังไม่มีคิวที่กำลังตัด');x.state='skipped';s.current=null;}break;
-case 'restore':{const x=s.items.find(x=>x.n===arg&&x.state==='skipped');if(!x)throw Error('ไม่พบคิวข้าม');x.state='waiting';x.priority=-1;}break;
-case 'cancel':{const x=s.items.find(x=>x.n===arg);if(!x)throw Error('ไม่พบคิว');x.state='cancelled';if(s.current===arg)s.current=null;}break;
-case 'duration':{const x=cur();if(!x)throw Error('ยังไม่มีคิวที่กำลังตัด');if(![25,35,40,50].includes(arg))throw Error('เวลาไม่ถูกต้อง');x.minutes=arg;}break;
-case 'pause':s.paused=true;s.pauseUntil=Date.now()+arg*60000;break;
-case 'resume':s.paused=false;s.pauseUntil=null;break;
-case 'close':s.closed=true;break;
-case 'reset':s=blank();break;
-default:throw Error('คำสั่งไม่ถูกต้อง')}
-tx.set(ref,s);
+const snap=await tx.get(ref);
+const s=transition(snap.exists()?snap.data():null,type,arg,today());
+if(type!=='syncPublic')tx.set(ref,s);
+tx.set(publicRef,projectQueue(s));
 });if(type==='issue')$('nickname').value='';notice('เชื่อมต่อแล้ว • บันทึกคิวสำเร็จ');}catch(e){notice('ทำรายการไม่สำเร็จ: '+e.message,true);alert('ทำรายการไม่สำเร็จ: '+e.message)}finally{busy=false;render()}}
 $('signin').onclick=async()=>{try{notice('กำลังเข้าสู่ระบบ...');await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value);$('password').value='';}catch(e){notice('เข้าสู่ระบบไม่สำเร็จ: '+e.message,true)}};
 $('signout').onclick=()=>signOut(auth);
@@ -132,6 +114,7 @@ $('newRound').onclick=()=>{
  const round=state.round ?? 1;
  if(confirm('เริ่มรอบ '+(round+1)+' ที่บัตรเลข 1? ประวัติเดิมจะไม่ถูกลบ'))act('newRound',round);
 };
+$('syncPublic').onclick=()=>act('syncPublic');
 $('issue').onclick=async()=>{const nickname=$('nickname').value.trim();await act('issue',{minutes:Number($('duration').value),nickname});};$('start').onclick=()=>act('start');$('finish').onclick=()=>act('finish');$('skip').onclick=()=>act('skip');
 $('duration').onchange=()=>{if(state?.current!=null)act('duration',Number($('duration').value))};
 $('pause').onclick=()=>{const v=prompt('คาดว่าจะพักกี่นาที?','60');if(v===null)return;const n=Number(v);if(!Number.isFinite(n)||n<1)return alert('กรุณาใส่จำนวนนาที');act('pause',n)};
@@ -142,3 +125,4 @@ onAuthStateChanged(auth,user=>{if(unsub){unsub();unsub=null}connected=false;stat
 if(!user){notice('กรุณาเข้าสู่ระบบ');return}notice('กำลังเชื่อมต่อฐานข้อมูล...');unsub=onSnapshot(ref,snap=>{state=snap.exists()?snap.data():blank();connected=true;$('app').classList.remove('hidden');notice('เชื่อมต่อ Firebase แล้ว • '+user.email);render()},e=>{connected=false;$('app').classList.add('hidden');notice('ไม่สามารถอ่านคิวได้: '+e.message+'\nตรวจสอบสิทธิ์ Firestore Rules และบัญชีที่ล็อกอิน',true)})});
 setInterval(updateTimer,15000);
 </script></body></html>
+
