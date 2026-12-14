@@ -119,10 +119,10 @@ const queueClock=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Bangkok",hour:"
 function render(){
  const s=latest;
  if(!s)return;
- const today=new Date().toLocaleDateString("en-CA");
- if(!s.day){
+ const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Bangkok",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+ if(s.day!==today){
   el("status").textContent="ยังไม่มีข้อมูลคิวของวันนี้";
-  el("current").textContent="—";el("currentName").textContent="";el("count").textContent="0";el("firstWait").textContent="—";
+  el("current").textContent="0";el("currentName").textContent="";el("count").textContent="0";el("firstWait").textContent="—";
   el("queue").textContent="ยังไม่มีคิว";el("timingStatus").textContent="";
   return;
  }
@@ -131,7 +131,7 @@ function render(){
  const waiting=decodeWaiting(s.waiting);
  el("count").textContent=waiting.length;
  const current=s.current;
- el("current").textContent=current?number(current.ticket ?? current.n):"—";
+ el("current").textContent=current?number(current.ticket ?? current.n):"0";
  el("currentName").textContent=current?"รอบ "+(current.round ?? 1):"";
  const overdue=Boolean(current?.estimateEndAt && Date.now()>current.estimateEndAt);
  el("timingStatus").textContent=s.paused?"ร้านกำลังพัก • เวลารออาจเพิ่มขึ้น":overdue?"คิวปัจจุบันใช้เวลาเกินประมาณการ • เวลารออาจเพิ่มขึ้น":"เวลารอเป็นเพียงการประมาณการ";
@@ -161,7 +161,7 @@ setInterval(render,15000);
 onSnapshot(doc(db,"shopQueuePublic","main"),snap=>{
  if(!snap.exists()){
   latest=null;el("status").textContent="ยังไม่มีข้อมูลคิว";
-  el("current").textContent="—";el("currentName").textContent="";el("count").textContent="0";el("firstWait").textContent="—";
+  el("current").textContent="0";el("currentName").textContent="";el("count").textContent="0";el("firstWait").textContent="—";
   el("queue").textContent="ยังไม่มีคิว";el("currentName").textContent="";return;
  }
  latest=snap.data();render();
