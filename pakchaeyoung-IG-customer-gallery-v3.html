@@ -39,6 +39,27 @@ html,body,#home{background:white;color:#171719;box-shadow:none}
 #tools .tile,#nav a,#nav button,.announcement{color:white}
 #home .announcement{background:#b50819;border:none;box-shadow:none}
 #home .announcement strong{color:white}
+</style><style id="queue-player-live">
+#live .queue-player-nav[hidden]{display:none} #live .stats{grid-template-columns:1.2fr 1fr;border-radius:20px 20px 0 0}
+#live .stats:before,#live .stats:after{background-color:#26121a;background-blend-mode:normal}
+#live .stats:before{background-image:linear-gradient(90deg,#180b13a6,#2d131ee8 68%,#301421),var(--art)}
+#live .stats:after{background-image:linear-gradient(270deg,#180b13a6,#2d131ee8 68%,#301421),var(--art)}
+#live .stat.gold strong{font-size:clamp(44px,13vw,75px);color:#ffdce5}
+#live .stat strong{font-variant-numeric:tabular-nums}
+#live .stat strong.queue-roll{animation:queue-roll .28s ease-out both}
+@keyframes queue-roll{from{transform:translateY(.25em);opacity:.45}to{transform:translateY(0);opacity:1}}
+.queue-player-nav{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:8px;background:#47182a;color:#fff;padding:7px 12px;text-align:center;font-size:14px;font-weight:700}
+.queue-player-nav button{min-width:44px;min-height:44px;border-radius:12px;border:1px solid #ffffff70;background:#69263f;color:white;display:grid;place-items:center;cursor:pointer;padding:5px}
+.queue-player-nav button:disabled{opacity:.55;cursor:default}.queue-player-nav button:focus-visible{outline:2px solid white;outline-offset:2px}
+.queue-player-nav svg{width:23px;height:23px;fill:currentColor}
+#queue.queue-playlist{display:flex;gap:9px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;min-width:0;scrollbar-color:#aa6b7e #f7edf0}
+#queue.queue-playlist .ticket{flex:0 0 min(100%,286px);min-width:0;scroll-snap-align:start;scroll-snap-stop:always;grid-template-columns:56px minmax(0,1fr);grid-template-rows:auto;column-gap:8px;text-align:left;border:1px solid #e3cbd4;border-radius:13px;background:#fff6f8;padding:10px;align-content:start}
+#queue.queue-playlist .ticket:first-child{background:#f9e5ec}
+#queue.queue-playlist .ticket strong{grid-area:1/1/4/2;align-self:center;justify-self:stretch;display:grid;place-items:center;min-height:54px;background:linear-gradient(145deg,#a13d60,#552034);color:#fff;border-radius:10px;font-size:25px;padding:3px}
+#queue.queue-playlist .ticket span{grid-area:1/2;font-size:14px;color:#4d2535}
+#queue.queue-playlist .ticket div{grid-column:2;font-size:14px}
+#queue.queue-playlist .ticket .waittime{color:#811e42;font-size:15px}
+@media(prefers-reduced-motion:reduce){#live .stat strong.queue-roll{animation:none}}
 </style></head>
 <body><main id="home"><header class="hero">
   <div class="brand"><img class="seal" src="queue-ui/art/customer-logo.png.svg" alt=""><div><strong>พัคแชยอง Hair Studio</strong><small>ตัดผมชายสไตล์เกาหลี</small><span class="queue-local-time" id="shop-clock" hidden>เวลาตอนนี้ <time id="shop-clock-value"></time> น.</span></div></div>
@@ -49,9 +70,10 @@ html,body,#home{background:white;color:#171719;box-shadow:none}
     <article class="stat gold"><div class="stat-label"><img src="queue-ui/art/customer-stat-2.png.svg" class="ico" alt=""><span>คิวรอ</span></div><strong id="count">—</strong><span class="unit">คน</span></article>
     <article class="stat violet"><div class="stat-label"><img src="queue-ui/art/customer-stat-3.png.svg" class="ico" alt=""><span>คาดว่ารอประมาณ</span></div><strong id="firstWait">—</strong><span class="unit">นาที</span></article>
   </section>
+  <div class="queue-player-nav" id="queue-player-nav" hidden><button type="button" id="browse-prev" aria-label="เลื่อนดูคิวก่อนหน้า" aria-controls="queue" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5v14L1 12Zm12 0v14L13 12Z"/></svg></button><span id="browse-caption">เลื่อนดูรายการคิว</span><button type="button" id="browse-next" aria-label="เลื่อนดูคิวถัดไป" aria-controls="queue" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 5v14l10-7Zm12 0v14l10-7Z"/></svg></button></div>
   <section class="panel" id="queueSection">
     <div class="section-head"><h2><img src="queue-ui/art/customer-list.png.svg" class="section-icon" alt="">รายการคิวรอถัดไป</h2><span id="status" role="status">กำลังเชื่อมต่อ…</span></div>
-    <div id="queue" class="queue-cards"></div>
+    <div id="queue" class="queue-cards queue-playlist"></div>
     <p id="timingStatus" class="shop-note"></p>
   </section>
 </div>
@@ -133,5 +155,43 @@ onSnapshot(doc(db,"shopQueuePublic","main"),snap=>{
  el("queue").textContent="กรุณาตรวจสอบการเชื่อมต่อและสิทธิ์ Firebase";
  console.error(err);
 });
-</script><script>(()=>{const badge=document.getElementById("shop-clock"),output=document.getElementById("shop-clock-value");if(!badge||!output)return;const fmt=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Bangkok",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});let timer;function tick(){clearTimeout(timer);const now=new Date();const value=fmt.format(now);output.textContent=value;output.dateTime=value;badge.hidden=false;timer=setTimeout(tick,60000-now.getTime()%60000+100);}tick();document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick();});})();</script></body></html>
+</script><script>(()=>{const badge=document.getElementById("shop-clock"),output=document.getElementById("shop-clock-value");if(!badge||!output)return;const fmt=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Bangkok",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});let timer;function tick(){clearTimeout(timer);const now=new Date();const value=fmt.format(now);output.textContent=value;output.dateTime=value;badge.hidden=false;timer=setTimeout(tick,60000-now.getTime()%60000+100);}tick();document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick();});})();</script><script id="queue-player-view">
+(()=>{
+ const byId=id=>document.getElementById(id);
+ const list=byId("queue"), nav=byId("queue-player-nav"), prev=byId("browse-prev"), next=byId("browse-next"), caption=byId("browse-caption");
+ const reduce=matchMedia("(prefers-reduced-motion: reduce)");
+ const cards=()=>Array.from(list.querySelectorAll(".ticket"));
+ let sequence="", selected=0;
+ function view(){
+  const items=cards(), scrollable=items.length>1 && list.scrollWidth>list.clientWidth+2;
+  nav.hidden=!scrollable;
+  if(!scrollable){prev.disabled=true;next.disabled=true;caption.textContent="เลื่อนดูรายการคิว";return}
+  const start=items[0].offsetLeft;
+  selected=items.reduce((best,card,i)=>Math.abs(card.offsetLeft-start-list.scrollLeft)<Math.abs(items[best].offsetLeft-start-list.scrollLeft)?i:best,0);
+  prev.disabled=list.scrollLeft<2;
+  next.disabled=list.scrollLeft>=list.scrollWidth-list.clientWidth-2;
+  caption.textContent="เลื่อนดูรายการคิว";
+ }
+ function move(dir){
+  const items=cards();if(items.length<2)return;
+  const edge=list.scrollWidth-list.clientWidth;
+  const offset=items[0].offsetLeft;
+  const left=dir<0?[...items].reverse().find(c=>c.offsetLeft-offset<list.scrollLeft-2):items.find(c=>c.offsetLeft-offset>list.scrollLeft+2);
+  list.scrollTo({left:left?Math.min(edge,left.offsetLeft-offset):dir>0?edge:0,behavior:reduce.matches?"instant":"smooth"});
+ }
+ prev.addEventListener("click",()=>move(-1));next.addEventListener("click",()=>move(1));list.addEventListener("scroll",view,{passive:true});
+ new MutationObserver(()=>{
+  const items=cards(), key=items.map(c=>Array.from(c.children).slice(0,2).map(x=>x.textContent).join("/")).join("|");
+  if(key!==sequence){sequence=key;list.scrollLeft=0;selected=0}
+  else if(items.length>selected&&selected>0){list.scrollLeft=items[selected].offsetLeft-items[0].offsetLeft}
+  view();
+ }).observe(list,{childList:true});
+ if("ResizeObserver" in window)new ResizeObserver(view).observe(list);else window.addEventListener("resize",view);
+ for(const id of ["current","count"]){
+  const node=byId(id);let old=node.textContent;
+  new MutationObserver(()=>{const val=node.textContent;if(val===old)return;old=val;if(!/^\d+$/.test(val)||reduce.matches)return;node.classList.remove("queue-roll");void node.offsetWidth;node.classList.add("queue-roll")}).observe(node,{childList:true,characterData:true,subtree:true});
+ }
+ view();
+})();
+</script></body></html>
 
