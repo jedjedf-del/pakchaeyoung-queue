@@ -133,7 +133,7 @@ function render(){
  const current=s.current;
  el("currentLabel").textContent=current?"กำลังตัดคิวที่":"ยังไม่มีกำลังตัด";
  el("current").textContent=current?number(current.ticket ?? current.n):"0";
- el("currentName").textContent=current?"รอบ "+(current.round ?? 1):"";
+ el("currentName").textContent="";
  const overdue=Boolean(current?.estimateEndAt && Date.now()>current.estimateEndAt);
  el("timingStatus").textContent=s.paused?"ร้านกำลังพัก • เวลารออาจเพิ่มขึ้น":overdue?"คิวปัจจุบันใช้เวลาเกินประมาณการ • เวลารออาจเพิ่มขึ้น":"เวลารอเป็นเพียงการประมาณการ";
  el("queue").replaceChildren();
