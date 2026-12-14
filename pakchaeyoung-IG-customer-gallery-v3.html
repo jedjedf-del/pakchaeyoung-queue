@@ -60,6 +60,23 @@ html,body,#home{background:white;color:#171719;box-shadow:none}
 #queue.queue-playlist .ticket div{grid-column:2;font-size:14px}
 #queue.queue-playlist .ticket .waittime{color:#811e42;font-size:15px}
 @media(prefers-reduced-motion:reduce){#live .stat strong.queue-roll{animation:none}}
+</style><style id="customer-text-menu">
+#home #shop-menu-heading{color:#371e2a;font-size:1.12rem;line-height:1.35;margin:16px 0 9px;padding:0 3px}
+#home #tools.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px;padding:0}
+#home #tools .tile{appearance:none;display:flex;align-items:center;justify-content:center;min-width:0;min-height:46px;gap:5px;padding:7px 4px;border:1px solid #eadce1;border-radius:999px;background:#f7f3f5;color:#462332;box-shadow:none;text-align:center;text-shadow:none;line-height:1.25;font-family:inherit;font-size:clamp(.78rem,3.6vw,.98rem);font-weight:750;text-decoration:none;cursor:pointer;box-sizing:border-box;white-space:normal}
+#home #tools .tile > span{min-width:0;display:block;color:inherit;font:inherit;line-height:inherit;overflow-wrap:normal}
+#home #tools .tile :is(img,small),#home #tools .tile::after{display:none}
+#home #tools .tile::before{content:"";display:block;position:static;width:16px;height:16px;flex:0 0 16px;margin:0;opacity:1;border:0;border-radius:0;box-shadow:none;transform:none;z-index:auto;background:currentColor;-webkit-mask:var(--menu-icon) center/contain no-repeat;mask:var(--menu-icon) center/contain no-repeat}
+@media(hover:hover){#home #tools .tile:hover{color:#fff;background:#7c2743;border-color:#7c2743}}
+#home #tools .tile:active{color:#fff;background:#7c2743;border-color:#7c2743}
+#home #tools .tile:focus-visible{color:#fff;background:#7c2743;border-color:#7c2743;outline:2px solid #48142a;outline-offset:2px}
+@media(min-width:740px){#home #tools.tiles{grid-template-columns:repeat(6,minmax(0,1fr))}}
+#tools .tile:nth-child(1){--menu-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%225%22%20cy%3D%2217%22%20r%3D%223%22%2F%3E%3Ccircle%20cx%3D%2219%22%20cy%3D%2217%22%20r%3D%223%22%2F%3E%3Cpath%20d%3D%22m7%2015%2013-12M17%2015%204%203%22%2F%3E%3C%2Fsvg%3E")}
+#tools .tile:nth-child(2){--menu-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%205v7l8%208%209-9-8-8H5a2%202%200%200%200-2%202Z%22%2F%3E%3Ccircle%20cx%3D%228%22%20cy%3D%228%22%20r%3D%221%22%2F%3E%3C%2Fsvg%3E")}
+#tools .tile:nth-child(3){--menu-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%203l2.7%205.5%206.1.9-4.4%204.3%201%206.1-5.4-2.9-5.4%202.9%201-6.1-4.4-4.3%206.1-.9Z%22%2F%3E%3C%2Fsvg%3E")}
+#tools .tile:nth-child(4){--menu-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%2011v3h4l10%204V6l-10%205H3Zm4%203%202%206h3l-2-5m9-5%202-1m-2%205%202%201%22%2F%3E%3C%2Fsvg%3E")}
+#tools .tile:nth-child(5){--menu-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%2010c0%205-8%2011-8%2011S4%2015%204%2010a8%208%200%201%201%2016%200Z%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2210%22%20r%3D%222.5%22%2F%3E%3C%2Fsvg%3E")}
+#tools .tile:nth-child(6){--menu-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%203%203%206c1%207%208%2014%2015%2015l3-3-5-4-2%202c-3-1-5-3-6-6l2-2Z%22%2F%3E%3C%2Fsvg%3E")}
 </style></head>
 <body><main id="home"><header class="hero">
   <div class="brand"><img class="seal" src="queue-ui/art/customer-logo.png.svg" alt=""><div><strong>พัคแชยอง Hair Studio</strong><small>ตัดผมชายสไตล์เกาหลี</small><span class="queue-local-time" id="shop-clock" hidden>เวลาตอนนี้ <time id="shop-clock-value"></time> น.</span></div></div>
@@ -77,7 +94,7 @@ html,body,#home{background:white;color:#171719;box-shadow:none}
     <p id="timingStatus" class="shop-note"></p>
   </section>
 </div>
-<section id="tools" class="tiles" aria-label="เมนู"></section>
+<h2 id="shop-menu-heading">เมนูร้าน</h2><section id="tools" class="tiles" aria-labelledby="shop-menu-heading"></section>
 <section class="announcement"><div><strong>รับบัตรคิวที่หน้าร้าน</strong></div></section>
 <div class="shop-banner" id="shop" aria-hidden="true"><img src="queue-ui/art/customer-wordmark.png.svg" alt=""></div>
 <nav id="nav" aria-label="เมนูหลัก"></nav>
