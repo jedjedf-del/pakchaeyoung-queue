@@ -96,6 +96,13 @@ html,body,#home{background:white;color:#171719;box-shadow:none}
 #home #share-shop-copy[hidden]{display:none}
 #home #share-shop-status:not(:empty){margin-top:6px;font-size:.78rem;line-height:1.2}
 @media(min-width:760px){#home .shop-action-cards{grid-template-columns:repeat(3,minmax(0,1fr))}#home .shop-action-card{grid-template-columns:minmax(0,1fr) 82px;padding:11px 9px;min-height:150px}#home .shop-action-card h2{font-size:1.05rem}#home .shop-action-card p{font-size:.8rem}#home .shop-action-button{padding:5px 8px;font-size:.82rem}}
+</style><style id="return-queue-card-style">
+#home #nav[hidden]{display:none!important}
+#home #live{scroll-margin-top:12px}
+#home .return-queue-card{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:75px;padding:10px clamp(12px,4vw,18px);margin:0 0 14px;border:1px solid #ead6df;border-radius:17px;background:#fbf1f5;color:#60253e;text-decoration:none}
+#home .return-queue-card strong{display:block;font-size:1.07rem;line-height:1.3}#home .return-queue-card small{display:block;margin-top:3px;color:#674555;font-size:.88rem}
+#home .return-queue-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#782947;color:white;flex:0 0 auto}#home .return-queue-icon svg{width:29px;height:29px}
+#home .return-queue-card:focus-visible{outline:2px solid #782947;outline-offset:2px}
 </style></head>
 <body><main id="home"><header class="hero">
   <div class="brand"><img class="seal" src="queue-ui/art/customer-logo.png.svg" alt=""><div><strong>พัคแชยอง Hair Studio</strong><small>ตัดผมชายสไตล์เกาหลี</small><span class="queue-local-time" id="shop-clock" hidden>เวลาตอนนี้ <time id="shop-clock-value"></time> น.</span></div></div>
@@ -131,7 +138,11 @@ html,body,#home{background:white;color:#171719;box-shadow:none}
  </article>
 </section>
 <span id="shop" aria-hidden="true"></span>
-<nav id="nav" aria-label="เมนูหลัก"></nav>
+<a class="return-queue-card" href="#live">
+ <span><strong>กลับไปดูคิว</strong><small>ดูเลขกำลังตัดและคิวรอล่าสุด</small></span>
+ <span class="return-queue-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M16 25V8m-7 7 7-7 7 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+</a>
+<nav id="nav" aria-label="เมนูหลัก" hidden></nav>
 <dialog id="editor" aria-labelledby="editorTitle"><form method="dialog"><h2 id="editorTitle"></h2><div id="editFields"></div><div class="actions"><button type="submit" class="outline">ปิด</button></div></form></dialog>
 <script type="module" src="./queue-ui/menus.js"></script></main><script type="module">
 import {initializeApp} from
