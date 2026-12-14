@@ -83,7 +83,7 @@ html,body,#home{background:white;color:#171719;box-shadow:none}
   <div class="headline"><img class="heading-icon" src="queue-ui/art/customer-title.png.svg" alt=""><div><h1>คิวออนไลน์</h1><p>เช็กคิวร้านแบบเรียลไทม์ | ไม่ต้องโทรถาม</p></div></div>
 </header><div class="hours35">เวลาเปิดร้าน 10:00–21:00 น.<small>หยุดทุกวันจันทร์ · รับบัตรคิวที่หน้าร้าน</small><div>รับคิวสุดท้าย <b>20:30</b> น.<small>หลัง 20:30 น. ไม่รับคิวเพิ่ม</small></div></div><div id="live">
   <section class="stats" aria-label="สถานะคิว">
-    <article class="stat green"><div class="stat-label"><img src="queue-ui/art/customer-stat-1.png.svg" class="ico" alt=""><span>คิวปัจจุบัน</span></div><strong id="current">—</strong><span id="currentName" class="unit"></span></article>
+    <article class="stat green"><div class="stat-label"><img src="queue-ui/art/customer-stat-1.png.svg" class="ico" alt=""><span id="currentLabel">กำลังตัด</span></div><strong id="current">—</strong><span id="currentName" class="unit"></span></article>
     <article class="stat gold"><div class="stat-label"><img src="queue-ui/art/customer-stat-2.png.svg" class="ico" alt=""><span>คิวรอ</span></div><strong id="count">—</strong><span class="unit">คน</span></article>
     <article class="stat violet"><div class="stat-label"><img src="queue-ui/art/customer-stat-3.png.svg" class="ico" alt=""><span>คาดว่ารอประมาณ</span></div><strong id="firstWait">—</strong><span class="unit">นาที</span></article>
   </section>
@@ -122,7 +122,7 @@ function render(){
  const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Bangkok",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
  if(s.day!==today){
   el("status").textContent="ยังไม่มีข้อมูลคิวของวันนี้";
-  el("current").textContent="0";el("currentName").textContent="";el("count").textContent="0";el("firstWait").textContent="—";
+  el("currentLabel").textContent="ยังไม่มีกำลังตัด";el("current").textContent="0";el("currentName").textContent="";el("count").textContent="0";el("firstWait").textContent="—";
   el("queue").textContent="ยังไม่มีคิว";el("timingStatus").textContent="";
   return;
  }
@@ -131,6 +131,7 @@ function render(){
  const waiting=decodeWaiting(s.waiting);
  el("count").textContent=waiting.length;
  const current=s.current;
+ el("currentLabel").textContent=current?"กำลังตัดคิวที่":"ยังไม่มีกำลังตัด";
  el("current").textContent=current?number(current.ticket ?? current.n):"0";
  el("currentName").textContent=current?"รอบ "+(current.round ?? 1):"";
  const overdue=Boolean(current?.estimateEndAt && Date.now()>current.estimateEndAt);
@@ -161,13 +162,13 @@ setInterval(render,15000);
 onSnapshot(doc(db,"shopQueuePublic","main"),snap=>{
  if(!snap.exists()){
   latest=null;el("status").textContent="ยังไม่มีข้อมูลคิว";
-  el("current").textContent="0";el("currentName").textContent="";el("count").textContent="0";el("firstWait").textContent="—";
+  el("currentLabel").textContent="ยังไม่มีกำลังตัด";el("current").textContent="0";el("currentName").textContent="";el("count").textContent="0";el("firstWait").textContent="—";
   el("queue").textContent="ยังไม่มีคิว";el("currentName").textContent="";return;
  }
  latest=snap.data();render();
 },err=>{
  latest=null;
- el("current").textContent="—";el("currentName").textContent="";el("count").textContent="—";el("firstWait").textContent="—";el("timingStatus").textContent="";
+ el("currentLabel").textContent="กำลังตัด";el("current").textContent="—";el("currentName").textContent="";el("count").textContent="—";el("firstWait").textContent="—";el("timingStatus").textContent="";
  el("status").textContent="ยังอ่านข้อมูลคิวไม่ได้";
  el("queue").textContent="กรุณาตรวจสอบการเชื่อมต่อและสิทธิ์ Firebase";
  console.error(err);
