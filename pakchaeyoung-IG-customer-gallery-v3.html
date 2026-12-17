@@ -138,6 +138,8 @@
       </div>
     </div>
 
+    <p class="text-center text-sm font-semibold text-zinc-700">รับคิวสุดท้าย 20:30 น. • หลังจากนั้นไม่รับคิวเพิ่ม</p>
+
     <!-- Hero Grid: 7/5 Split Matching Original Design -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
       <!-- Current Queue Card (Dark Charcoal with Soft Amber Glow) -->
@@ -541,7 +543,11 @@
       if (!waiting.length) {
         const empty = document.createElement("div");
         empty.className = "col-span-full text-center py-8 text-sm text-zinc-500 bg-zinc-50 rounded-2xl border border-dashed border-zinc-200";
-        empty.textContent = "ยังไม่มีคิวรอ สามารถเข้ามาหน้าร้านเพื่อรับบัตรคิวได้เลย";
+        empty.textContent = s.closed
+          ? "ปิดรับคิวใหม่วันนี้"
+          : s.paused
+            ? "ร้านพักชั่วคราว กรุณารอร้านเปิดรับคิวอีกครั้ง"
+            : "ยังไม่มีคิวรอ • รับบัตรคิวที่หน้าร้านเท่านั้น";
         list.appendChild(empty);
       } else {
         const q = getQuery();
