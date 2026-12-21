@@ -138,7 +138,10 @@
       </div>
     </div>
 
-    <p class="text-center text-sm font-semibold text-zinc-700">รับคิวสุดท้าย 20:30 น. • หลังจากนั้นไม่รับคิวเพิ่ม</p>
+    <section id="shopAnnouncement" hidden aria-labelledby="shopAnnouncementHeading" style="margin:0 0 1rem;border:1px solid #f3d79b;border-radius:1rem;background:#fff8e8;color:#331e0c;padding:1rem">
+<h2 id="shopAnnouncementHeading" style="margin:0 0 .45rem;font-weight:800">ประกาศจากร้าน</h2>
+<p id="shopAnnouncementText" style="margin:0;white-space:pre-wrap;overflow-wrap:anywhere"></p>
+</section><p class="text-center text-sm font-semibold text-zinc-700">รับคิวสุดท้าย 20:30 น. • หลังจากนั้นไม่รับคิวเพิ่ม</p>
 
     <!-- Hero Grid: 7/5 Split Matching Original Design -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -605,7 +608,12 @@
       el("ticketSearch").focus();
     });
 
-    onSnapshot(doc(db, "shopQueuePublic", "main"), snap => {
+    import {ANNOUNCEMENT_COLLECTION,ANNOUNCEMENT_ID,bindPublicAnnouncement} from './queue-announcement.mjs';
+bindPublicAnnouncement({
+  subscribe:(next,error)=>onSnapshot(doc(db,ANNOUNCEMENT_COLLECTION,ANNOUNCEMENT_ID),s=>next(s.exists()?s.data():null),error),
+  box:document.getElementById('shopAnnouncement'),text:document.getElementById('shopAnnouncementText')
+});
+onSnapshot(doc(db, "shopQueuePublic", "main"), snap => {
       if (!snap.exists()) {
         latest = null;
         setBadge("", "ยังไม่มีข้อมูลคิว");

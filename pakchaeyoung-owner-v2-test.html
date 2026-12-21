@@ -456,6 +456,13 @@
     <p id="notice" class="status" role="status">กำลังโหลดระบบ…</p>
 
     <div id="app" class="hidden">
+<section id="announcementEditor" style="margin:1rem 0;padding:1rem;border:1px solid #c58c30;border-radius:1rem">
+<h2 style="margin:.2rem 0 .5rem">ประกาศปักหมุดหน้าลูกค้า</h2><p style="margin:.2rem 0 .65rem;font-size:.9rem">ลูกค้าจะเห็นข้อความนี้ผ่าน QR เดิม อย่าใส่ชื่อ เบอร์โทร หรือข้อมูลส่วนตัวของลูกค้า</p>
+<form id="announcementForm"><label for="announcementText">ข้อความประกาศ</label><textarea id="announcementText" maxlength="500" required rows="3" style="display:block;width:100%;margin:.35rem 0 .65rem;padding:.6rem;color:#151515;background:#fff"></textarea>
+<label for="announcementExpiry">หมดอายุ (เวลาไทย) ไม่เกิน 31 วัน</label><input id="announcementExpiry" type="datetime-local" required style="display:block;margin:.35rem 0 .65rem;padding:.5rem;color:#151515;background:#fff">
+<button class="outline" id="announcementPost" type="submit" disabled>โพสต์ประกาศ</button> <button class="outline" id="announcementRemove" type="button" disabled>นำประกาศลง</button></form>
+<p id="announcementStatus" role="status" aria-live="polite" style="margin-top:.55rem"></p>
+</section>
       <section class="stats" aria-label="สถานะคิว">
         <article class="stat gold">
           <div class="stat-label">กำลังตัด</div>
@@ -518,7 +525,7 @@
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js';
 import {getAuth,connectAuthEmulator,onAuthStateChanged,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js';
-import {getFirestore,connectFirestoreEmulator,doc,onSnapshot,runTransaction} from 'https://www.gstatic.com/firebasejs/12.4.0/firebase-firestore.js';
+import {getFirestore,connectFirestoreEmulator,doc,onSnapshot,runTransaction,setDoc,deleteDoc} from 'https://www.gstatic.com/firebasejs/12.4.0/firebase-firestore.js';
 const firebaseConfig={apiKey:'AIzaSyBHl0bgvwRxvp4tJkIoQiBD_tpSr6OTfao',authDomain:'pakchaeyoung-queue.firebaseapp.com',projectId:'pakchaeyoung-queue',storageBucket:'pakchaeyoung-queue.firebasestorage.app',messagingSenderId:'432679835961',appId:'1:432679835961:web:3a3b63d953b9d0757af0e8',measurementId:'G-C5GV1WPG2P'};
 const demo = location.hostname === '127.0.0.1' || location.hostname === 'localhost';
 const firebase=initializeApp(demo ? {apiKey:'demo-key',projectId:'demo-pakchaeyoung'} : firebaseConfig),auth=getAuth(firebase),db=getFirestore(firebase);
@@ -529,6 +536,14 @@ import {reconcilePublicQueue} from './queue-reconcile.mjs';
 import {blank as blankForDay,nextTicket,canStartRound,waiting,transition} from './queue-owner.mjs';
 const ref=doc(db,'shopQueue','main');
 const publicRef=doc(db,'shopQueuePublic','main');
+import {ANNOUNCEMENT_COLLECTION,ANNOUNCEMENT_ID,bindAnnouncementEditor} from './queue-announcement.mjs';
+const announcementRef=doc(db,ANNOUNCEMENT_COLLECTION,ANNOUNCEMENT_ID);
+bindAnnouncementEditor({
+  subscribe:(next,error)=>onSnapshot(announcementRef,s=>next(s.exists()?s.data():null),error),
+  authWatch:callback=>onAuthStateChanged(auth,callback),
+  save:data=>setDoc(announcementRef,data), remove:()=>deleteDoc(announcementRef),
+  get:id=>document.getElementById(id)
+});
 const $=id=>document.getElementById(id);const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const blank=()=>blankForDay(today());
 const mins=ms=>Math.max(0,Math.ceil(ms/60000));let state=null,unsub=null,busy=false,connected=false;
