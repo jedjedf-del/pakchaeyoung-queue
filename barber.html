@@ -265,6 +265,10 @@
             <span id="petalDot" class="w-2 h-2 rounded-full bg-sakura-300"></span>
             <span>ซากุระ</span>
           </button>
+          <button id="toggleSnowBtn" type="button" title="เปิด/ปิดหิมะ" class="px-2.5 py-2 rounded-xl dark-btn text-xs font-medium flex items-center gap-1.5">
+            <span id="snowDot" class="w-2 h-2 rounded-full bg-ink-600"></span>
+            <span>❄️ หิมะ</span>
+          </button>
         </div>
       </div>
     </header>
@@ -286,19 +290,20 @@
     (function () {
       const role = 'barber';
       const STORAGE_KEY = 'sakura-petal-preference-v2';
+      const SNOW_KEY = 'sakura-snow-preference-v1';
       const GALLERY_ITEMS=[];
       let galleryFilter = 'all';
       let lightboxIndex = null;
 
-      const state={viewMode:role,petalsEnabled:!matchMedia('(prefers-reduced-motion: reduce)').matches,
+      const state={viewMode:role,petalsEnabled:!matchMedia('(prefers-reduced-motion: reduce)').matches,snowEnabled:false,
         currentQueue:null,waitingQueues:[],skippedQueues:[],completedToday:0,shopStatus:'UNKNOWN',round:1,nextTicket:1,
         lastQueueTime:'20:30',announcement:{active:false,text:'',expires:''},searchQuery:'',
         barberDraftName:'',barberDraftDuration:35,barberDraftAnnounce:'',barberDraftExpires:''};
-      try {const pref=localStorage.getItem(STORAGE_KEY);if(pref!==null) state.petalsEnabled=pref==='1'}catch{}
+      try {const pref=localStorage.getItem(STORAGE_KEY);if(pref!==null) state.petalsEnabled=pref==='1'; state.snowEnabled=localStorage.getItem(SNOW_KEY)==='1';if(state.snowEnabled)state.petalsEnabled=false}catch{}
       let pendingModalAction=null,toastTimer=null,api=null,loggedIn=false,ready=false,working=false;
       const connection=document.getElementById('connection');
       const say = msg => {connection.textContent=(preview?'โหมดทดลอง • ไม่เชื่อมคิวจริง | ':'')+msg};
-      const saveState = () => {try{localStorage.setItem(STORAGE_KEY,state.petalsEnabled?'1':'0')}catch{}};
+      const saveState = () => {try{localStorage.setItem(STORAGE_KEY,state.petalsEnabled?'1':'0');localStorage.setItem(SNOW_KEY,state.snowEnabled?'1':'0')}catch{}};
       async function perform(task,label='บันทึกแล้ว') {
         if(role!=='barber'||!ready||working||!api) return;
         working=true;render();
@@ -839,6 +844,8 @@
         button.setAttribute('aria-pressed',String(state.petalsEnabled));
         const dot=document.getElementById('petalDot');
         dot.className=state.petalsEnabled?'w-2 h-2 rounded-full bg-sakura-300 shadow-sakura':'w-2 h-2 rounded-full bg-ink-600';
+        document.getElementById('toggleSnowBtn').setAttribute('aria-pressed',String(state.snowEnabled));
+        document.getElementById('snowDot').className=state.snowEnabled?'w-2 h-2 rounded-full bg-white':'w-2 h-2 rounded-full bg-ink-600';
       }
       function render() {
         const w=document.getElementById('viewsWrapper');
@@ -1081,9 +1088,17 @@
 
       document.getElementById('togglePetalsBtn').addEventListener('click', () => {
         state.petalsEnabled = !state.petalsEnabled;
+        if(state.petalsEnabled) state.snowEnabled=false;
         saveState();
         updateTabStyles();
-        showToast(state.petalsEnabled ? 'เปิดซากุระและประกายแสงแล้ว' : 'พักซากุระชั่วคราว');
+        showToast(state.petalsEnabled ? 'เปิดซากุระและประกายแสงแล้ว' : 'ปิดซากุระแล้ว');
+      });
+      document.getElementById('toggleSnowBtn').addEventListener('click', () => {
+        state.snowEnabled = !state.snowEnabled;
+        if(state.snowEnabled) state.petalsEnabled=false;
+        saveState();
+        updateTabStyles();
+        showToast(state.snowEnabled ? 'เปิดหิมะโปรยแล้ว' : 'ปิดหิมะแล้ว');
       });
 
       // Live clock updater every 1s
@@ -1171,6 +1186,33 @@
         ctx.restore();
       }
 
+      function drawSnow(p) {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.angle * 0.35);
+        const r=p.size * 0.37;
+        ctx.globalAlpha=Math.min(0.95,p.alpha+0.13);
+        ctx.fillStyle='#F8FCFF';
+        ctx.strokeStyle='#F5FAFF';
+        ctx.shadowColor='rgba(198,225,255,0.85)';
+        ctx.shadowBlur=5;
+        if(p.size<13){
+          ctx.beginPath();ctx.arc(0,0,r*0.65,0,Math.PI*2);ctx.fill();
+        } else {
+          ctx.lineWidth=1.15;ctx.lineCap='round';ctx.beginPath();
+          for(let i=0;i<6;i++){
+            const a=i*Math.PI/3, x=Math.cos(a), y=Math.sin(a);
+            ctx.moveTo(0,0);ctx.lineTo(x*r,y*r);
+            for(const d of [-1,1]){
+              const t=a+d*Math.PI/5;
+              ctx.moveTo(x*r*.58,y*r*.58);ctx.lineTo(x*r*.58+Math.cos(t)*r*.29,y*r*.58+Math.sin(t)*r*.29);
+            }
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
       function drawSparkle(sp) {
         const tw = Math.max(0, Math.sin(sp.phase));
         if (tw < 0.08) return;
@@ -1194,11 +1236,11 @@
 
       function animatePetals() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        if (state.petalsEnabled) {
+        if (state.petalsEnabled || state.snowEnabled) {
           for (let i = 0; i < petals.length; i++) {
             const p = petals[i];
             p.swayPhase += p.swaySpeed;
-            p.y += p.speedY;
+            p.y += p.speedY * (state.snowEnabled ? 0.72 : 1);
             p.x += p.speedX + Math.sin(p.swayPhase) * p.swayAmp;
             p.angle += p.spin;
             p.tilt += p.tiltSpeed;
@@ -1206,9 +1248,9 @@
             if (p.y > canvas.height + 30 || p.x < -40 || p.x > canvas.width + 40) {
               petals[i] = createPetal(false);
             }
-            drawPetal(p);
+            if(state.snowEnabled) drawSnow(p);else drawPetal(p);
           }
-          for (let j = 0; j < sparkles.length; j++) {
+          if(state.petalsEnabled) for (let j = 0; j < sparkles.length; j++) {
             const sp = sparkles[j];
             sp.phase += sp.speed;
             sp.y += sp.driftY;
