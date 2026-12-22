@@ -263,7 +263,7 @@
           <button hidden type="button" id="logoutBtn" class="dark-btn rounded-xl px-3 py-2 text-xs">ออกจากระบบ</button>
           <button id="togglePetalsBtn" type="button" title="เปิด/ปิดซากุระประกาย" class="px-2.5 py-2 rounded-xl dark-btn text-xs font-medium flex items-center gap-1.5">
             <span id="petalDot" class="w-2 h-2 rounded-full bg-sakura-300"></span>
-            <span class="hidden sm:inline">ซากุระ</span>
+            <span>ซากุระ</span>
           </button>
         </div>
       </div>
@@ -285,7 +285,7 @@
     import {preview,customerEntry} from './sakura-runtime.mjs';
     (function () {
       const role = 'barber';
-      const STORAGE_KEY = 'sakura-petal-preference';
+      const STORAGE_KEY = 'sakura-petal-preference-v2';
       const GALLERY_ITEMS=[];
       let galleryFilter = 'all';
       let lightboxIndex = null;
@@ -1118,7 +1118,7 @@
         return {
           x: Math.random() * canvas.width,
           y: randomY ? Math.random() * canvas.height : -20 - Math.random() * 60,
-          size: 5.5 + Math.random() * 8.5,
+          size: 8 + Math.random() * 10,
           speedY: 0.65 + Math.random() * 1.15,
           speedX: -0.35 + Math.random() * 0.7,
           swayAmp: 0.45 + Math.random() * 1.05,
@@ -1128,7 +1128,7 @@
           spin: -0.025 + Math.random() * 0.05,
           tilt: Math.random() * Math.PI,
           tiltSpeed: 0.015 + Math.random() * 0.025,
-          alpha: 0.30 + Math.random() * 0.28,
+          alpha: 0.48 + Math.random() * 0.30,
           color: colors[Math.floor(Math.random() * colors.length)]
         };
       }
@@ -1146,7 +1146,7 @@
       }
 
       function initPetals() {
-        const count = Math.min(36, Math.max(20, Math.floor(window.innerWidth / 40)));
+        const count = Math.min(38, Math.max(24, Math.floor(window.innerWidth / 34)));
         petals = Array.from({ length: count }, () => createPetal(true));
         sparkles = Array.from({ length: 24 }, () => createSparkle());
       }
