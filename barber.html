@@ -269,6 +269,8 @@
             <span id="snowDot" class="w-2 h-2 rounded-full bg-ink-600"></span>
             <span>❄️ หิมะ</span>
           </button>
+          <button id="toggleRainBtn" type="button" title="เปิด/ปิดฝนตก" class="px-2.5 py-2 rounded-xl dark-btn text-xs font-medium flex items-center gap-1.5"><span id="rainDot" class="w-2 h-2 rounded-full bg-ink-600"></span><span>🌧️ ฝน</span></button>
+          <button id="toggleMoonBtn" type="button" title="เปิด/ปิดแสงจันทร์" class="px-2.5 py-2 rounded-xl dark-btn text-xs font-medium flex items-center gap-1.5"><span id="moonDot" class="w-2 h-2 rounded-full bg-ink-600"></span><span>🌙 จันทร์</span></button>
         </div>
       </div>
     </header>
@@ -291,19 +293,26 @@
       const role = 'barber';
       const STORAGE_KEY = 'sakura-petal-preference-v2';
       const SNOW_KEY = 'sakura-snow-preference-v1';
+      const EFFECT_KEY = 'sakura-atmosphere-mode-v3';
+      const effects=['petals','snow','rain','moon'];
       const GALLERY_ITEMS=[];
       let galleryFilter = 'all';
       let lightboxIndex = null;
 
-      const state={viewMode:role,petalsEnabled:!matchMedia('(prefers-reduced-motion: reduce)').matches,snowEnabled:false,
+      const state={viewMode:role,petalsEnabled:!matchMedia('(prefers-reduced-motion: reduce)').matches,snowEnabled:false,rainEnabled:false,moonEnabled:false,
         currentQueue:null,waitingQueues:[],skippedQueues:[],completedToday:0,shopStatus:'UNKNOWN',round:1,nextTicket:1,
         lastQueueTime:'20:30',announcement:{active:false,text:'',expires:''},searchQuery:'',
         barberDraftName:'',barberDraftDuration:35,barberDraftAnnounce:'',barberDraftExpires:''};
-      try {const pref=localStorage.getItem(STORAGE_KEY);if(pref!==null) state.petalsEnabled=pref==='1'; state.snowEnabled=localStorage.getItem(SNOW_KEY)==='1';if(state.snowEnabled)state.petalsEnabled=false}catch{}
+      try {
+        const pref=localStorage.getItem(STORAGE_KEY);if(pref!==null)state.petalsEnabled=pref==='1';
+        state.snowEnabled=localStorage.getItem(SNOW_KEY)==='1';if(state.snowEnabled)state.petalsEnabled=false;
+        const mode=localStorage.getItem(EFFECT_KEY);
+        if(mode==='none'||effects.includes(mode)) for(const key of effects)state[key+'Enabled']=key===mode;
+      }catch{}
       let pendingModalAction=null,toastTimer=null,api=null,loggedIn=false,ready=false,working=false;
       const connection=document.getElementById('connection');
       const say = msg => {connection.textContent=(preview?'โหมดทดลอง • ไม่เชื่อมคิวจริง | ':'')+msg};
-      const saveState = () => {try{localStorage.setItem(STORAGE_KEY,state.petalsEnabled?'1':'0');localStorage.setItem(SNOW_KEY,state.snowEnabled?'1':'0')}catch{}};
+      const saveState = () => {try{localStorage.setItem(STORAGE_KEY,state.petalsEnabled?'1':'0');localStorage.setItem(SNOW_KEY,state.snowEnabled?'1':'0');localStorage.setItem(EFFECT_KEY,effects.find(k=>state[k+'Enabled'])||'none')}catch{}};
       async function perform(task,label='บันทึกแล้ว') {
         if(role!=='barber'||!ready||working||!api) return;
         working=true;render();
@@ -846,6 +855,10 @@
         dot.className=state.petalsEnabled?'w-2 h-2 rounded-full bg-sakura-300 shadow-sakura':'w-2 h-2 rounded-full bg-ink-600';
         document.getElementById('toggleSnowBtn').setAttribute('aria-pressed',String(state.snowEnabled));
         document.getElementById('snowDot').className=state.snowEnabled?'w-2 h-2 rounded-full bg-white':'w-2 h-2 rounded-full bg-ink-600';
+        document.getElementById('toggleRainBtn').setAttribute('aria-pressed',String(state.rainEnabled));
+        document.getElementById('rainDot').className=state.rainEnabled?'w-2 h-2 rounded-full bg-sky-300':'w-2 h-2 rounded-full bg-ink-600';
+        document.getElementById('toggleMoonBtn').setAttribute('aria-pressed',String(state.moonEnabled));
+        document.getElementById('moonDot').className=state.moonEnabled?'w-2 h-2 rounded-full bg-yellow-200':'w-2 h-2 rounded-full bg-ink-600';
       }
       function render() {
         const w=document.getElementById('viewsWrapper');
@@ -1086,20 +1099,17 @@
        }
       }
 
-      document.getElementById('togglePetalsBtn').addEventListener('click', () => {
-        state.petalsEnabled = !state.petalsEnabled;
-        if(state.petalsEnabled) state.snowEnabled=false;
+      function toggleEffect(key,label){
+        const enabled=!state[key+'Enabled'];
+        for(const effect of effects)state[effect+'Enabled']=enabled&&effect===key;
         saveState();
         updateTabStyles();
-        showToast(state.petalsEnabled ? 'เปิดซากุระและประกายแสงแล้ว' : 'ปิดซากุระแล้ว');
-      });
-      document.getElementById('toggleSnowBtn').addEventListener('click', () => {
-        state.snowEnabled = !state.snowEnabled;
-        if(state.snowEnabled) state.petalsEnabled=false;
-        saveState();
-        updateTabStyles();
-        showToast(state.snowEnabled ? 'เปิดหิมะโปรยแล้ว' : 'ปิดหิมะแล้ว');
-      });
+        showToast((enabled?'เปิด':'ปิด')+label+'แล้ว');
+      }
+      document.getElementById('togglePetalsBtn').addEventListener('click',()=>toggleEffect('petals','ซากุระ'));
+      document.getElementById('toggleSnowBtn').addEventListener('click',()=>toggleEffect('snow','หิมะ'));
+      document.getElementById('toggleRainBtn').addEventListener('click',()=>toggleEffect('rain','ฝน'));
+      document.getElementById('toggleMoonBtn').addEventListener('click',()=>toggleEffect('moon','แสงจันทร์'));
 
       // Live clock updater every 1s
       setInterval(() => {
@@ -1213,6 +1223,33 @@
         ctx.restore();
       }
 
+      function drawRain(p){
+        ctx.save();
+        ctx.globalAlpha=Math.min(.72,p.alpha*.82);
+        ctx.strokeStyle='#A6D6F8';
+        ctx.lineWidth=1.1+(p.size-8)*.10;
+        ctx.lineCap='round';
+        ctx.shadowColor='rgba(123,186,237,.48)';
+        ctx.shadowBlur=3;
+        ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-7,p.y+p.size*1.8);ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawMoon(){
+        const r=canvas.width<540?17:25;
+        const x=canvas.width-r-10,y=Math.max(104,canvas.height*.17);
+        ctx.save();ctx.globalAlpha=.85;ctx.fillStyle='#FFF0C7';ctx.shadowColor='rgba(255,219,155,.75)';ctx.shadowBlur=16;
+        ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+        ctx.shadowBlur=0;ctx.globalCompositeOperation='destination-out';ctx.globalAlpha=1;
+        ctx.beginPath();ctx.arc(x+r*.47,y-r*.32,r*.86,0,Math.PI*2);ctx.fill();
+        ctx.restore();
+        for(const sp of sparkles){
+          sp.phase+=sp.speed*.45;const tw=(Math.sin(sp.phase)+1)*.5;
+          ctx.save();ctx.globalAlpha=.20+tw*.48;ctx.fillStyle='#FFF1D3';ctx.shadowColor='#FFE5A8';ctx.shadowBlur=4;
+          ctx.beginPath();ctx.arc(sp.x,sp.y,Math.max(.7,sp.size*.42),0,Math.PI*2);ctx.fill();ctx.restore();
+        }
+      }
+
       function drawSparkle(sp) {
         const tw = Math.max(0, Math.sin(sp.phase));
         if (tw < 0.08) return;
@@ -1236,19 +1273,20 @@
 
       function animatePetals() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        if (state.petalsEnabled || state.snowEnabled) {
+        if(state.moonEnabled)drawMoon();
+        if (state.petalsEnabled || state.snowEnabled || state.rainEnabled) {
           for (let i = 0; i < petals.length; i++) {
             const p = petals[i];
             p.swayPhase += p.swaySpeed;
-            p.y += p.speedY * (state.snowEnabled ? 0.72 : 1);
-            p.x += p.speedX + Math.sin(p.swayPhase) * p.swayAmp;
+            p.y += p.speedY * (state.rainEnabled ? 5 : state.snowEnabled ? 0.72 : 1);
+            p.x += state.rainEnabled ? -1.5 : p.speedX + Math.sin(p.swayPhase) * p.swayAmp;
             p.angle += p.spin;
             p.tilt += p.tiltSpeed;
 
             if (p.y > canvas.height + 30 || p.x < -40 || p.x > canvas.width + 40) {
               petals[i] = createPetal(false);
             }
-            if(state.snowEnabled) drawSnow(p);else drawPetal(p);
+            if(state.rainEnabled) drawRain(p);else if(state.snowEnabled) drawSnow(p);else drawPetal(p);
           }
           if(state.petalsEnabled) for (let j = 0; j < sparkles.length; j++) {
             const sp = sparkles[j];
