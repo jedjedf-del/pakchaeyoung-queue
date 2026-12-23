@@ -611,7 +611,6 @@
 
               <div class="flex items-center gap-2 shrink-0 flex-wrap">
                 <button type="button" data-scroll="barberQueueListCard" class="px-3 py-2 rounded-xl dark-btn text-xs font-bold">รายการคิว</button>
-                <button type="button" data-scroll="barberAnnounceCard" class="px-3 py-2 rounded-xl dark-btn text-xs font-bold">ประกาศ</button>
                 <button type="button" data-action="go-customer" class="px-3.5 py-2 rounded-xl pink-btn text-xs font-extrabold flex items-center gap-1.5">
                   ดูหน้าลูกค้า
                   <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
@@ -645,7 +644,7 @@
 
             <!-- Main 2-Column Workspace -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-              <!-- Left Column (7 cols): Queue Board + Announcement -->
+              <!-- Left Column (7 cols): Queue Board -->
               <div class="lg:col-span-7 space-y-5">
                 <!-- Queue List Today -->
                 <div id="barberQueueListCard" class="glass-card rounded-3xl p-5 space-y-3.5">
@@ -666,47 +665,6 @@
                   ${state.skippedQueues.map(q=>`<div class="p-2 rounded-xl dark-btn text-xs">ข้ามคิว #${q.number} <button type="button" data-action="restore" data-num="${q.id}" class="px-3 py-2 text-sakura-200">กลับมาแล้ว</button></div>`).join('')}
                 </div>
 
-                <!-- Pinned Announcement Card -->
-                <div id="barberAnnounceCard" class="glass-card rounded-3xl p-5 space-y-3 border border-sakura-300/35">
-                  <div class="flex items-center gap-2">
-                    <div class="w-8 h-8 rounded-xl bg-sakura-300/20 text-sakura-200 flex items-center justify-center">
-                      <i data-lucide="megaphone" class="w-4 h-4"></i>
-                    </div>
-                    <div>
-                      <h2 class="font-extrabold text-sm text-white">ประกาศปักหมุดหน้าลูกค้า</h2>
-                      <p class="text-[11px] text-sakura-100/85">ลูกค้าจะเห็นข้อความนี้ผ่าน QR เดิม อย่าใส่ข้อมูลส่วนตัวของลูกค้า</p>
-                    </div>
-                  </div>
-
-                  <div class="space-y-1">
-                    <label for="announceTextInput" class="text-xs font-semibold text-white">ข้อความประกาศ</label>
-                    <textarea id="announceTextInput" maxlength="500" rows="2" placeholder="เช่น วันนี้ร้านหยุดนะครับ"
-                      class="w-full p-3 rounded-2xl bg-ink-950 border border-sakura-300/35 text-xs text-white placeholder:text-sakura-100/55 focus:outline-none focus:border-sakura-300 resize-none">${escapeHtml(state.barberDraftAnnounce)}</textarea>
-                  </div>
-
-                  <div class="flex flex-wrap gap-1.5">
-                    <button type="button" data-preset="วันนี้ร้านหยุดนะครับ" class="px-2.5 py-1.5 rounded-full dark-btn text-[11px] font-semibold">วันนี้ร้านหยุดนะครับ</button>
-                    <button type="button" data-preset="ช่างพักเบรกกินข้าวครับ" class="px-2.5 py-1.5 rounded-full dark-btn text-[11px] font-semibold">พักเบรกกินข้าว</button>
-                    <button type="button" data-preset="ยินดีต้อนรับครับ Walk-in เท่านั้น เช็กคิวก่อนออกจากบ้านได้เลย" class="px-2.5 py-1.5 rounded-full dark-btn text-[11px] font-semibold">Walk-in เปิดรับ</button>
-                  </div>
-
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
-                    <div class="space-y-1">
-                      <label for="announceExpiresInput" class="text-xs font-semibold text-white">หมดอายุ (เวลาไทย) ไม่เกิน 31 วัน</label>
-                      <input id="announceExpiresInput" type="datetime-local" value="${escapeHtml(state.barberDraftExpires)}"
-                        class="w-full px-3 py-2.5 rounded-xl bg-ink-950 border border-sakura-300/35 text-xs text-white focus:outline-none focus:border-sakura-300">
-                    </div>
-                    <div class="flex items-center gap-2">
-                      <button type="button" data-action="post-announce" class="flex-1 py-2.5 px-3 rounded-xl pink-btn text-xs font-extrabold">โพสต์ประกาศ</button>
-                      <button type="button" data-action="clear-announce" class="py-2.5 px-3 rounded-xl dark-btn text-xs font-bold">นำลง</button>
-                    </div>
-                  </div>
-
-                  <div class="text-xs flex items-center gap-1.5 ${state.announcement.active ? 'text-sakura-200' : 'text-sakura-100/75'}">
-                    <span class="w-2 h-2 rounded-full ${state.announcement.active ? 'bg-sakura-300' : 'bg-ink-600'}"></span>
-                    <span>${state.announcement.active ? `กำลังแสดงอยู่ (หมดอายุ ${formatExpiryDisplay(state.announcement.expires)})` : 'ไม่มีประกาศแสดงอยู่'}</span>
-                  </div>
-                </div>
               </div>
 
               <!-- Right Column (5 cols): Sticky Clearly Separated Action Controls -->
