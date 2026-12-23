@@ -423,7 +423,7 @@
         }
         if (state.shopStatus === 'PAUSED') {
           return {
-            text: 'พักชั่วคราว',
+            text: 'พักกินข้าว',
             cls: 'bg-amber-500/15 text-amber-200 border-amber-400/30',
             dot: 'bg-amber-400'
           };
@@ -802,7 +802,7 @@
                     </button>
                     <button type="button" data-action="toggle-pause" class="py-2.5 px-3 rounded-xl ${state.shopStatus === 'PAUSED' ? 'bg-emerald-500/25 border border-emerald-400/60 text-emerald-100' : 'bg-amber-400/20 border border-amber-300/55 text-amber-100'} text-xs font-bold flex items-center justify-center gap-1.5 transition">
                       <i data-lucide="${state.shopStatus === 'PAUSED' ? 'play' : 'pause-circle'}" class="w-3.5 h-3.5"></i>
-                      <span>${state.shopStatus === 'PAUSED' ? 'เปิดรับคิวต่อ' : 'พักชั่วคราว'}</span>
+                      <span>${state.shopStatus === 'PAUSED' ? 'เปิดรับคิวต่อ' : 'พักกินข้าว'}</span>
                     </button>
                     <button type="button" data-action="toggle-close" class="py-2.5 px-3 rounded-xl ${state.shopStatus === 'CLOSED' ? 'bg-emerald-500/25 border border-emerald-400/60 text-emerald-100' : 'bg-rose-500/25 border border-rose-400/60 text-rose-100'} text-xs font-bold flex items-center justify-center gap-1.5 transition">
                       <i data-lucide="${state.shopStatus === 'CLOSED' ? 'door-open' : 'door-closed'}" class="w-3.5 h-3.5"></i>
@@ -1069,10 +1069,7 @@
         case 'new-round':{const round=state.round;openConfirm('เริ่มรอบใหม่','เริ่มที่เลข 1 ได้เมื่อคิวในรอบนี้หมดแล้ว',()=>write('newRound',round,'เริ่มรอบใหม่แล้ว'));break}
         case 'toggle-pause':{
          if(state.shopStatus==='PAUSED'){write('resume',null,'เปิดรับคิวต่อแล้ว');break}
-         const input=prompt('คาดว่าจะพักกี่นาที','60');
-         if(input===null)break;const n=Number(input);
-         if(!Number.isInteger(n)||n<1||n>720){showToast('กรอกเวลาพัก 1 ถึง 720 นาที');break}
-         write('pause',n,'พักรับคิวแล้ว');break;
+         write('pause',null,'พักกินข้าวแล้ว');break;
         }
         case 'toggle-close':{
          const isClosed=state.shopStatus==='CLOSED';

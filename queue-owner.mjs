@@ -28,7 +28,7 @@ case 'skip':{const x=cur();if(!x)throw Error('ยังไม่มีคิว�
 case 'restore':{const x=s.items.find(x=>x.n===arg&&x.state==='skipped');if(!x)throw Error('ไม่พบคิวข้าม');x.state='waiting';x.priority=-1;}break;
 case 'cancel':{const x=s.items.find(x=>x.n===arg);if(!x)throw Error('ไม่พบคิว');x.state='cancelled';if(s.current===arg)s.current=null;}break;
 case 'duration':{const x=cur();if(!x)throw Error('ยังไม่มีคิวที่กำลังตัด');if(![25,35,40,50].includes(arg))throw Error('เวลาไม่ถูกต้อง');x.minutes=arg;}break;
-case 'pause':s.paused=true;s.pauseUntil=now+arg*60000;break;
+case 'pause':s.paused=true;s.pauseUntil=arg==null?null:now+arg*60000;break;
 case 'resume':s.paused=false;s.pauseUntil=null;break;
 case 'close':s.closed=true;break;
 case 'reset':s=blank(today);break;

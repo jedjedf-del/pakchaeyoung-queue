@@ -423,7 +423,7 @@
         }
         if (state.shopStatus === 'PAUSED') {
           return {
-            text: 'พักชั่วคราว',
+            text: 'พักกินข้าว',
             cls: 'bg-amber-500/15 text-amber-200 border-amber-400/30',
             dot: 'bg-amber-400'
           };
@@ -565,8 +565,8 @@
                   </div>
                 </div>
                 <div class="text-right shrink-0">
-                  <div class="text-sm font-extrabold text-sakura-200">~${q.waitMin} นาที</div>
-                  <div class="text-[10px] text-sakura-100/80">เวลารอคร่าว ๆ • ไม่ใช่เวลานัด</div>
+                  <div class="text-sm font-extrabold text-sakura-200">${state.shopStatus === 'PAUSED' ? 'พักกินข้าว' : `~${q.waitMin} นาที`}</div>
+                  <div class="text-[10px] text-sakura-100/80">${state.shopStatus === 'PAUSED' ? 'รอเปิดรับคิวต่อ' : 'เวลารอคร่าว ๆ • ไม่ใช่เวลานัด'}</div>
                 </div>
               </div>
             `).join('')
@@ -660,7 +660,7 @@
                           <div class="text-lg sm:text-xl font-bold text-white">กำลังตัดคิวที่ ${current.number}</div>
                           <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sakura-300/18 border border-sakura-300/40 text-xs font-semibold text-sakura-100">
                             <i data-lucide="timer" class="w-3.5 h-3.5 text-sakura-300"></i>
-                            เหลือเวลาประมาณ <span class="text-sakura-200 font-extrabold">${remMin} นาที</span>
+                            ${state.shopStatus === 'PAUSED' ? 'พักกินข้าว' : `เหลือเวลาประมาณ <span class="text-sakura-200 font-extrabold">${remMin} นาที</span>`}
                           </div>
                         </div>
                       ` : `
@@ -720,10 +720,9 @@
                       </div>
                     </div>
                     <div class="font-display font-extrabold text-3xl text-sakura-200">
-                      ${state.waitingQueues.length > 0 ? nextWait : '—'}
-                      <span class="text-xs font-semibold text-white">นาที</span>
+                      ${state.shopStatus === 'PAUSED' ? '<span class="text-base">พักกินข้าว</span>' : `${state.waitingQueues.length > 0 ? nextWait : '—'} <span class="text-xs font-semibold text-white">นาที</span>`}
                     </div>
-                    <div class="text-[10px] text-sakura-100/80 mt-1">ปรับอัตโนมัติตามเวลาจริง</div>
+                    <div class="text-[10px] text-sakura-100/80 mt-1">${state.shopStatus === 'PAUSED' ? 'รอช่างเปิดรับคิวต่อ' : 'ปรับอัตโนมัติตามเวลาจริง'}</div>
                   </div>
 
                   <div class="glass-card rounded-3xl p-4">
@@ -745,7 +744,7 @@
                 <div class="glass-card rounded-3xl p-4 sm:p-5">
                   <div class="flex items-center justify-between gap-2 mb-1">
                     <h2 class="font-bold text-base text-white">คิวที่รออยู่</h2>
-                    <span class="px-2.5 py-0.5 rounded-full bg-sakura-300/15 border border-sakura-300/35 text-[11px] text-sakura-200 font-bold">รวม ~${getTotalQueueMinutes()} นาที</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-sakura-300/15 border border-sakura-300/35 text-[11px] text-sakura-200 font-bold">${state.shopStatus === 'PAUSED' ? 'พักกินข้าว' : `รวม ~${getTotalQueueMinutes()} นาที`}</span>
                   </div>
                   <p class="text-xs text-sakura-100/85 mb-3">พิมพ์เลขบนบัตรเพื่อเช็กว่ามีคิวก่อนหน้ากี่คิว เวลาเป็นเพียงการประมาณ ไม่ใช่เวลานัด</p>
 
@@ -1198,10 +1197,7 @@
         case 'new-round':{const round=state.round;openConfirm('เริ่มรอบใหม่','เริ่มที่เลข 1 ได้เมื่อคิวในรอบนี้หมดแล้ว',()=>write('newRound',round,'เริ่มรอบใหม่แล้ว'));break}
         case 'toggle-pause':{
          if(state.shopStatus==='PAUSED'){write('resume',null,'เปิดรับคิวต่อแล้ว');break}
-         const input=prompt('คาดว่าจะพักกี่นาที','60');
-         if(input===null)break;const n=Number(input);
-         if(!Number.isInteger(n)||n<1||n>720){showToast('กรอกเวลาพัก 1 ถึง 720 นาที');break}
-         write('pause',n,'พักรับคิวแล้ว');break;
+         write('pause',null,'พักกินข้าวแล้ว');break;
         }
         case 'toggle-close':{
          const isClosed=state.shopStatus==='CLOSED';
