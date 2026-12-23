@@ -47,7 +47,7 @@ export async function connect(role, events) {
   if(action==='reset' && (!s || arg!==revision(s))) throw Error('คิวเปลี่ยนแล้ว กรุณาตรวจสอบและยืนยันอีกครั้ง');
   return transition(s,action,arg,date());
  };
- const revision = s => JSON.stringify([s.day,s.next,s.round??1,s.current,s.closed,s.paused,s.pauseUntil,s.items]);
+ const revision = s => JSON.stringify([s.day,s.next,s.round??1,s.current,s.closed,s.paused,s.pauseUntil,s.items],(_,value)=>value && typeof value==='object' && !Array.isArray(value) ? Object.fromEntries(Object.keys(value).sort().map(key=>[key,value[key]])) : value);
  const guarded = async fn=>{validateWrite();busy=true;try{return await fn()}finally{busy=false}};
  const backup = () => {validateWrite(); return structuredClone(snapshot);};
  if(preview){
