@@ -179,6 +179,42 @@
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #140911; }
     ::-webkit-scrollbar-thumb { background: rgba(255, 141, 184, 0.45); border-radius: 999px; }
+  
+    /* rose-gradient-primary-controls: approved 2026-12-23 */
+    button[data-action="add-queue"],
+    button[data-action="call-next"].w-full,
+    button[data-action="finish-queue"].w-full,
+    button[data-scroll="custQueueSection"].dark-btn,
+    button[data-scroll="custContactSection"].pink-btn,
+    #bottomDockInner button[data-scroll="barberManageCard"],
+    #bottomDockInner button[data-scroll="custQueueSection"],
+    #bottomDockInner button[aria-label="เลื่อนขึ้นบนสุด"] {
+      background: linear-gradient(105deg, #FFB3CF, #DC698F) !important;
+      color: #211019 !important;
+      border-color: transparent !important;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px -6px rgba(212,94,136,0.40);
+    }
+    button[data-action="add-queue"] {
+      background: linear-gradient(105deg, #FFC5DC, #EF9DB9) !important;
+    }
+    button[data-action="call-next"].w-full {
+      background: linear-gradient(105deg, #FF9FBF, #E877A3) !important;
+    }
+    button[data-action="finish-queue"].w-full {
+      background: linear-gradient(105deg, #EC84A8, #CE6488) !important;
+    }
+    button[data-action="call-next"].w-full .text-sky-100,
+    button[data-action="finish-queue"].w-full .text-emerald-100,
+    #bottomDockInner button[data-scroll="barberManageCard"] svg,
+    #bottomDockInner button[data-scroll="custQueueSection"] svg {
+      color: #211019 !important;
+    }
+    #bottomDockInner button[data-scroll="barberManageCard"],
+    #bottomDockInner button[data-scroll="custQueueSection"] {
+      font-weight: 700;
+      min-height: 44px;
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-sakura-400 selection:text-ink-950">
