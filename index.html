@@ -216,6 +216,13 @@
       min-height: 44px;
     }
   </style>
+<style>
+#queue-analytics-choice[hidden]{display:none!important}
+#queue-analytics-choice{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 24px),425px);z-index:60;max-height:45vh;overflow:auto;background:#fff8fa;color:#39242e;border:1px solid #e5b2c4;border-radius:16px;box-shadow:0 8px 24px #120e1140;padding:12px 14px;font:400 14px/1.5 'Noto Sans Thai',sans-serif}
+#queue-analytics-choice p{margin:4px 0}#queue-analytics-choice a{color:#934c66;text-decoration:underline}
+#queue-analytics-choice .qa-actions{display:flex;gap:8px;margin-top:8px}#queue-analytics-choice button{flex:1;min-height:40px;border:1px solid #d9a4b7;border-radius:9px;color:#39242e;background:#f1e1e7;font-weight:700}
+</style>
+<script defer src="./queue-analytics.js"></script>
 </head>
 <body class="antialiased selection:bg-sakura-400 selection:text-ink-950">
 
@@ -312,6 +319,7 @@
     <!-- Main Container -->
     <p id="connection" role="status" class="mb-3 px-3 text-xs text-sakura-100"></p>
     <main id="viewsWrapper" class="mx-auto"></main>
+<div class="text-center mt-4 mb-24"><button type="button" id="queue-analytics-settings" class="text-xs text-sakura-100 underline px-3 py-2">ตั้งค่าความเป็นส่วนตัว</button></div>
 
   </div>
 
@@ -1448,5 +1456,11 @@
       if(document.readyState==='complete')start();else window.addEventListener('load',start,{once:true});
     })();
   </script>
+<section id="queue-analytics-choice" aria-label="การวัดผลหน้าคิว" hidden>
+<strong>การวัดผลหน้าคิว</strong>
+<p>อนุญาตให้นับจำนวนการเข้าชมหน้าดูคิวด้วย Google Analytics เพื่อปรับปรุงบริการร้านไหมครับ ไม่ส่งชื่อหรือเลขคิว และไม่กระทบการดูคิวหากไม่อนุญาต</p>
+<a href="https://policies.google.com/privacy?hl=th" target="_blank" rel="noopener noreferrer">ข้อมูลความเป็นส่วนตัวของ Google</a>
+<div class="qa-actions"><button type="button" id="queue-analytics-accept">อนุญาต</button><button type="button" id="queue-analytics-decline">ไม่อนุญาต</button></div>
+</section>
 </body>
 </html>
