@@ -329,7 +329,7 @@
   </nav>
 
   <script type="module">
-    import {connect} from './sakura-bridge.mjs';
+    import {connect} from './sakura-bridge.mjs?v=skip-20261226';
     import {preview,customerEntry} from './sakura-runtime.mjs';
     (function () {
       const role = 'customer';
@@ -801,7 +801,7 @@
                     <button type="button" data-action="clear-search" class="px-3.5 py-2.5 rounded-xl dark-btn text-xs font-bold shrink-0">ล้าง</button>
                   </div>
 
-                  <div class="space-y-2.5 max-h-[340px] overflow-y-auto pr-0.5">
+                  <div class="space-y-2.5">
                     ${waitingRows}
                   </div>
                 </div>

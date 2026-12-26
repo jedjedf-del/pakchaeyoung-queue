@@ -22,9 +22,10 @@ case 'newRound':
  beginRound(s);
  break;
 case 'issue':{const duration=Number(arg?.minutes),nickname=String(arg?.nickname||'').trim().slice(0,24);if(![25,35,40,50].includes(duration))throw Error('เวลาไม่ถูกต้อง');if(s.paused||s.closed)throw Error('กำลังพักหรือปิดรับคิว');if(canStartRound(s))beginRound(s);const ticket=ticketInRound(s);s.items.push({ticket,round:s.round ?? 1,n:s.next++,state:'waiting',minutes:duration,nickname,created:now});break;}
-case 'start':if(s.current!==null)throw Error('กรุณากดตัดเสร็จหรือข้ามคิวก่อน');{const x=waiting(s)[0];if(!x)throw Error('ไม่มีคิวรอ');x.state='serving';x.startedAt=now;s.current=x.n;}break;
+case 'start':if(s.current!==null)throw Error('กรุณากดตัดเสร็จหรือข้ามคิวก่อน');{const x=arg==null?waiting(s)[0]:waiting(s).find(item=>item.n===arg);if(!x)throw Error(arg==null?'ไม่มีคิวรอ':'คิวนี้ไม่อยู่ในรายการรอแล้ว กรุณาตรวจคิวล่าสุด');x.state='serving';x.startedAt=now;s.current=x.n;}break;
 case 'finish':{const x=cur();if(!x)throw Error('ยังไม่มีคิวที่กำลังตัด');x.state='done';x.finishedAt=now;x.actualMinutes=x.startedAt?Math.max(0,Math.round((x.finishedAt-x.startedAt)/60000)):null;s.current=null;}break;
 case 'skip':{const x=cur();if(!x)throw Error('ยังไม่มีคิวที่กำลังตัด');x.state='skipped';s.current=null;}break;
+case 'skipWaiting':{const x=waiting(s).find(item=>item.n===arg);if(!x)throw Error('คิวนี้ไม่อยู่ในรายการรอแล้ว');x.state='skipped';break;}
 case 'restore':{const x=s.items.find(x=>x.n===arg&&x.state==='skipped');if(!x)throw Error('ไม่พบคิวข้าม');x.state='waiting';x.priority=-1;}break;
 case 'cancel':{const x=s.items.find(x=>x.n===arg);if(!x)throw Error('ไม่พบคิว');x.state='cancelled';if(s.current===arg)s.current=null;}break;
 case 'duration':{const x=cur();if(!x)throw Error('ยังไม่มีคิวที่กำลังตัด');if(![25,35,40,50].includes(arg))throw Error('เวลาไม่ถูกต้อง');x.minutes=arg;}break;

@@ -1,5 +1,5 @@
 import {preview} from './sakura-runtime.mjs';
-import {blank, nextTicket, waiting, transition} from './queue-owner.mjs';
+import {blank, nextTicket, waiting, transition} from './queue-owner.mjs?v=skip-20261226';
 import {projectQueue, asLocalQueue} from './queue-public.mjs';
 import {parseAnnouncement, parseBangkokInput, bangkokInput} from './queue-announcement.mjs';
 const date = () => new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format();
@@ -43,7 +43,6 @@ export async function connect(role, events) {
    if(!s||s.day!==date()) throw Error('กรุณาตรวจสอบวันที่คิวก่อนเปิดรับคิว');
    return {...s,closed:false};
   }
-  if(action==='start'&&arg!=null&&waiting(s)[0]?.n!==arg) throw Error('รายการคิวเปลี่ยนแล้ว กรุณาเรียกคิวหัวแถว');
   if(action==='reset' && (!s || arg!==revision(s))) throw Error('คิวเปลี่ยนแล้ว กรุณาตรวจสอบและยืนยันอีกครั้ง');
   return transition(s,action,arg,date());
  };
