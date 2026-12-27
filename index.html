@@ -218,9 +218,10 @@
   </style>
 <style>
 #queue-analytics-choice[hidden]{display:none!important}
-#queue-analytics-choice{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 24px),425px);z-index:60;max-height:45vh;overflow:auto;background:#fff8fa;color:#39242e;border:1px solid #e5b2c4;border-radius:16px;box-shadow:0 8px 24px #120e1140;padding:12px 14px;font:400 14px/1.5 'Noto Sans Thai',sans-serif}
-#queue-analytics-choice p{margin:4px 0}#queue-analytics-choice a{color:#934c66;text-decoration:underline}
-#queue-analytics-choice .qa-actions{display:flex;gap:8px;margin-top:8px}#queue-analytics-choice button{flex:1;min-height:40px;border:1px solid #d9a4b7;border-radius:9px;color:#39242e;background:#f1e1e7;font-weight:700}
+#queue-analytics-choice{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 24px),425px);z-index:60;max-height:40vh;overflow:auto;background:#fff8fa;color:#39242e;border:1px solid #e5b2c4;border-radius:14px;box-shadow:0 4px 14px #120e1126;padding:8px 10px;font:400 12px/1.5 'Noto Sans Thai',sans-serif;box-sizing:border-box}
+#queue-analytics-choice p{margin:0}#queue-analytics-choice a{color:#794057;text-decoration:underline}
+#queue-analytics-choice .qa-actions{display:flex;gap:8px;margin-top:6px}#queue-analytics-choice button{flex:1;min-height:44px;border:1px solid #d9a4b7;border-radius:9px;color:#39242e;background:#fff;font-size:13px;font-weight:700}
+#queue-analytics-choice button:focus-visible,#queue-analytics-choice a:focus-visible{outline:2px solid #794057;outline-offset:2px}
 </style>
 <script defer src="./queue-analytics.js"></script>
 <link rel="stylesheet" href="./chat-rows.css?v=sakura-chat-20261227">
@@ -1302,10 +1303,9 @@
       if(document.readyState==='complete')start();else window.addEventListener('load',start,{once:true});
     })();
   </script>
-<section id="queue-analytics-choice" aria-label="การวัดผลหน้าคิว" hidden>
-<strong>การวัดผลหน้าคิว</strong>
-<p>อนุญาตให้นับจำนวนการเข้าชมหน้าดูคิวด้วย Google Analytics เพื่อปรับปรุงบริการร้านไหมครับ ไม่ส่งชื่อหรือเลขคิว และไม่กระทบการดูคิวหากไม่อนุญาต</p>
-<a href="https://policies.google.com/privacy?hl=th" target="_blank" rel="noopener noreferrer">ข้อมูลความเป็นส่วนตัวของ Google</a>
+<section id="queue-analytics-choice" aria-label="ขออนุญาตเก็บสถิติการใช้งาน" hidden>
+<p><strong>ขอเก็บสถิติการดูคิว</strong> ผ่าน Google Analytics เพื่อปรับปรุงระบบ ไม่ส่งชื่อหรือเลขคิว</p>
+<p>ไม่อนุญาตก็ดูคิวได้ตามปกติ · <a href="https://policies.google.com/privacy?hl=th" target="_blank" rel="noopener noreferrer">ความเป็นส่วนตัว</a></p>
 <div class="qa-actions"><button type="button" id="queue-analytics-accept">อนุญาต</button><button type="button" id="queue-analytics-decline">ไม่อนุญาต</button></div>
 </section>
 </body>
