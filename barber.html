@@ -217,6 +217,7 @@
     }
   </style>
 <link rel="stylesheet" href="./chat-rows.css?v=sakura-chat-20261227">
+<style>.queue-call-banner{border:1px solid #f2d198;background:linear-gradient(135deg,#fff8dd,#ffe5b3);color:#603d09;border-radius:20px;padding:14px 16px}.queue-call-banner strong{font-size:20px;display:block}.queue-contact{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}.queue-contact .contact-label{width:100%;font-weight:700;font-size:12px}.queue-contact a{flex:1;min-width:100px;min-height:40px;border-radius:12px;padding:8px;text-align:center;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;background:#fff2f7;color:#6b3550;border:1px solid #e9b5cf}.queue-contact a.line{background:#dff6e9;color:#135a39;border-color:#acd9bd}.chat-row.called .chat-main{border:2px solid #edb64f;background:linear-gradient(135deg,#fff8db,#ffe7bd)}.chat-row.skipped .chat-main{background:linear-gradient(135deg,#fff2d8,#f5dfb6);border-color:#e9c789}.chat-button.call-action{background:#fff0ba;color:#794b00}.queue-held-label{margin:12px 0 4px;font-size:13px;color:#ffe2ab;font-weight:800}</style>
 </head>
 <body class="antialiased selection:bg-sakura-400 selection:text-ink-950">
 
@@ -324,7 +325,7 @@
   </nav>
 
   <script type="module">
-    import {connect} from './sakura-bridge.mjs?v=skip-20261226';
+    import {connect} from './sakura-bridge.mjs?v=call-20261227';
     import {preview,customerEntry} from './sakura-runtime.mjs';
     import {queueStartClock} from './queue-estimate.mjs?v=sakura-chat-20261227';
     import {createAtmosphere,atmospheres} from './atmosphere.mjs?v=sakura-chat-20261227';
@@ -350,7 +351,7 @@
       async function perform(task,label='บันทึกแล้ว') {
         if(role!=='barber'||!ready||working||!api) return;
         working=true;render();
-        try {await task();say(label);showToast(label);return true}
+        try {const result=await task();const message=result?.noticeWarning?label+' • แจ้งเตือนไม่สำเร็จ ลองซิงก์หน้าลูกค้า':label;say(message);showToast(message);return true}
         catch(e){say(e.message);showToast(e.message);return false}
         finally {working=false;render()}
       }
@@ -581,26 +582,29 @@
       function renderBarberHtml() {
         const badge = getStatusBadge();
         const remMin = getCurrentRemainingMinutes();
-        const activeListHtml = (state.currentQueue || state.waitingQueues.length)
-          ? [
+        const callNotice=state.announcement.queueNotice;
+        const called=callNotice?.day===state.queueDay&&callNotice.round===state.round?callNotice.called:[];
+        const activeRows = [
             ...(state.currentQueue ? [{...state.currentQueue,status:'serving',wait:remMin}] : []),
             ...state.waitingQueues.map((q,idx)=>({...q,status:'waiting',next:idx===0,wait:getWaitMinutesForIndex(idx)}))
-          ].map(q=>`
+          ].map(q=>({number:q.number,html:`
             <article class="chat-row ${q.status}">
               <button class="chat-main" data-chat-toggle="${q.id}" aria-expanded="${state.chatOpen===String(q.id)}">
                 <span class="chat-avatar">#${q.number}<span class="chat-led ${q.status==='serving'?'green':'amber'}"></span></span>
                 <span class="chat-title"><strong>${escapeHtml(q.name||'ลูกค้าไม่ระบุชื่อ')}${q.next?' · ถัดไป':''}</strong><small>คิว #${q.number} · ตัด ${q.duration} นาที</small></span>
-                <span class="chat-end"><b class="chat-status ${q.status==='serving'?'green-text':'amber-text'}">${q.status==='serving'?'กำลังตัด':'รอคิว'}</b><small>⌛ ${state.shopStatus==='PAUSED'?'พักกินข้าว':(q.status==='serving'?'เหลือ ':'อีก ')+'~'+Math.max(0,q.wait)+' นาที'}</small>${q.status==='waiting'&&state.shopStatus!=='PAUSED'&&state.shopStatus!=='UNKNOWN'?`<small class="eta-clock">ประมาณ ${queueStartClock(state.currentQueue,q.wait-remMin)}</small>`:''}</span>
+                <span class="chat-end"><b class="chat-status ${q.status==='serving'?'green-text':'amber-text'}">${q.status==='serving'?'กำลังตัด':called.includes(q.number)?'เรียกกลับร้าน':'รอคิว'}</b><small>⌛ ${state.shopStatus==='PAUSED'?'พักกินข้าว':(q.status==='serving'?'เหลือ ':'อีก ')+'~'+Math.max(0,q.wait)+' นาที'}</small>${q.status==='waiting'&&state.shopStatus!=='PAUSED'&&state.shopStatus!=='UNKNOWN'?`<small class="eta-clock">ประมาณ ${queueStartClock(state.currentQueue,q.wait-remMin)}</small>`:''}</span>
               </button>
               ${state.chatOpen===String(q.id)?`<div class="chat-detail"><div class="chat-controls">
                 ${q.status==='serving'?'<button type="button" data-action="finish-queue" class="chat-button green-action">ตัดเสร็จ</button>':`
                 <button type="button" data-action="start-q" data-num="${q.id}" ${state.currentQueue?'disabled':''} class="chat-button pink-action">ตัดเลย</button>
+                <button type="button" data-action="call-ticket" data-num="${q.id}" class="chat-button call-action">🔔 เรียกกลับร้าน</button>
                 <button type="button" data-action="skip-waiting" data-num="${q.id}" class="chat-button amber-action">ข้ามคิว</button>
                 <button type="button" data-action="del-q" data-num="${q.id}" class="chat-button neutral-action">ยกเลิก</button>`}
               </div></div>`:''}
-            </article>`).join('')
-          : '<div class="chat-empty">ไม่มีคิวที่กำลังตัดหรือรออยู่</div>';
+            </article>`}));
 
+        const heldRows=state.skippedQueues.map(q=>({number:q.number,html:`<article class="chat-row skipped"><button class="chat-main" data-chat-toggle="skip-${q.id}" aria-expanded="${state.chatOpen==='skip-'+q.id}"><span class="chat-avatar">#${q.number}<span class="chat-led amber"></span></span><span class="chat-title"><strong>${escapeHtml(q.name||'ลูกค้าไม่ระบุชื่อ')}</strong><small>คิว #${q.number}</small></span><span class="chat-end"><b class="chat-status amber-text">ข้ามคิว</b><small>${called.includes(q.number)?'เรียกแล้ว':'ยังไม่มา'}</small></span></button>${state.chatOpen==='skip-'+q.id?`<div class="chat-detail"><button type="button" data-action="restore" data-num="${q.id}" class="chat-button pink-action">กลับมาแล้ว</button> <button type="button" data-action="call-ticket" data-num="${q.id}" class="chat-button call-action">🔔 เรียกกลับร้าน</button></div>`:''}</article>`}));
+        const allRows=activeRows.concat(heldRows).sort((x,y)=>x.number-y.number).map(x=>x.html).join('')||'<div class="chat-empty">ไม่มีคิวที่กำลังตัดหรือรออยู่</div>';
         return `
           <section class="view-frame space-y-5 fade-in" aria-label="หน้าช่าง">
             <!-- Website Dashboard Header -->
@@ -723,9 +727,9 @@
                     </span>
                   </div>
 
-                  <p class="text-xs text-sakura-100/85">แตะรายการคิวเพื่อดูปุ่มตัดเลย ข้ามคิว หรือตัดเสร็จ • คิวที่ข้ามกลับมา กดกลับมาแล้ว</p>
-                  ${activeListHtml}
-                   ${state.skippedQueues.map(q=>`<article class="chat-row skipped"><button class="chat-main" data-chat-toggle="skip-${q.id}" aria-expanded="${state.chatOpen==='skip-'+q.id}"><span class="chat-avatar">#${q.number}<span class="chat-led gray"></span></span><span class="chat-title"><strong>${escapeHtml(q.name||'ลูกค้าไม่ระบุชื่อ')}</strong><small>คิว #${q.number}</small></span><span class="chat-end"><b class="chat-status gray-text">ข้ามคิว</b><small>รอเรียกคืน</small></span></button>${state.chatOpen==='skip-'+q.id?`<div class="chat-detail"><button type="button" data-action="restore" data-num="${q.id}" class="chat-button pink-action">กลับมาแล้ว</button></div>`:''}</article>`).join('')}
+                  <p class="text-xs text-sakura-100/85">แตะเลขคิวเพื่อเรียกกลับร้าน ตัดเลย หรือข้ามคิว • เรียกกลับร้านยังไม่เริ่มจับเวลาตัด • คิวที่ข้ามกลับมา กดกลับมาแล้ว</p>
+                   ${state.skippedQueues.length?`<div class="flex items-center justify-between gap-2 mt-3"><b class="text-xs text-sakura-100">พักคิว ${state.skippedQueues.length} คิว</b><button type="button" data-action="call-held" class="chat-button call-action">🔔 เรียกคิวที่พักทั้งหมด</button></div>`:''}
+                  ${allRows}
                 </div>
 
             </div>
@@ -1015,6 +1019,8 @@
         case 'start-q':write('start',num,'เรียกคิวแล้ว');break;
         case 'finish-queue':write('finish',null,'ตัดเสร็จแล้ว');break;
         case 'skip-first':if(state.currentQueue){write('skip',null,'ข้ามคิวแล้ว')}else if(state.waitingQueues.length){write('skipWaiting',state.waitingQueues[0].id,'ข้ามคิวแล้ว')}else{showToast('ไม่มีคิวให้ข้าม')}break;
+        case 'call-ticket':write('callTicket',num,'แจ้งเรียกคิวบนหน้าลูกค้าแล้ว');break;
+        case 'call-held':{const rows=state.skippedQueues.slice();if(!rows.length)break;openConfirm('เรียกคิวที่พักทั้งหมด','แจ้งลูกค้า '+rows.map(q=>'#'+q.number).join(', ')+' ให้กลับมาที่ร้าน โดยยังไม่เริ่มตัด',()=>write('callTicket',rows.map(q=>q.id),'แจ้งเรียกคิวบนหน้าลูกค้าแล้ว'));break;}
         case 'skip-waiting':write('skipWaiting',num,'ข้ามคิวแล้ว');break;
         case 'restore':write('restore',num,'คืนคิวแล้ว');break;
         case 'del-q':openConfirm('ยกเลิกคิว','ต้องการยกเลิกคิวนี้หรือไม่',()=>write('cancel',num,'ยกเลิกคิวแล้ว'));break;

@@ -2,6 +2,7 @@ import {preview} from './sakura-runtime.mjs';
 import {blank, nextTicket, waiting, transition} from './queue-owner.mjs?v=skip-20261226';
 import {projectQueue, asLocalQueue} from './queue-public.mjs';
 import {parseAnnouncement, parseBangkokInput, bangkokInput} from './queue-announcement.mjs';
+import {readQueueNotice,nextQueueNotice} from './queue-notice.mjs?v=call-20261227';
 const date = () => new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format();
 const row = x => ({id:x.n,number:Number(x.ticket??x.n),name:x.nickname??'',duration:Number(x.minutes)||35,startedAt:Number(x.startedAt)||0});
 const emptyAnnouncement = () => ({active:false,text:'',expires:''});
@@ -20,7 +21,7 @@ function synthetic() {
 export async function connect(role, events) {
  const owner=role==='barber';
  let snapshot, notice, stopQueue=()=>{}, stopNotice=()=>{}, authorized=false, busy=false;
- const report = () => events.notice(notice ? {active:true,text:notice.message,expires:bangkokInput(notice.expiresAt),expiresAt:notice.expiresAt} : emptyAnnouncement());
+ const report = () => {const {ordinary,queue}=readQueueNotice(notice);events.notice({...ordinary?{active:true,text:ordinary.message,expires:bangkokInput(ordinary.expiresAt),expiresAt:ordinary.expiresAt}:emptyAnnouncement(),queueNotice:queue})};
  const update = (s, ready=true) => {
   snapshot=s;
   const display=!owner && s.day!==date()?{...blank(date()),closed:true}:s;
@@ -60,7 +61,7 @@ export async function connect(role, events) {
   return {
    login:async()=>{if(!owner)return;authorized=true;events.auth(true);emit()},
    logout:async()=>{authorized=false;snapshot=null;events.auth(false)},
-   write:(action,arg)=>guarded(()=>write(d=>{d.queue=apply(d.queue,action,arg)})),
+   write:(action,arg)=>guarded(()=>write(d=>{if(action==='callTicket'){d.notice=nextQueueNotice(d.queue,d.notice,{callId:arg});return}d.queue=apply(d.queue,action,arg);try{d.notice=nextQueueNotice(d.queue,d.notice,{action,arg})}catch(e){events.error(e,'noticeWrite')}})),
    post:(msg,input)=>guarded(()=>write(d=>{d.notice=noticeData(msg,input)})),
    clear:()=>guarded(()=>write(d=>{d.notice=null})),backup, stamp:()=>revision(backup())
   };
@@ -92,11 +93,24 @@ export async function connect(role, events) {
  return {
   login:(email,pw)=>a.signInWithEmailAndPassword(auth,email,pw),
   logout:()=>a.signOut(auth),
-  write:(action,arg)=>guarded(()=>fs.runTransaction(db,async tx=>{
-    const snap=await tx.get(ref), value=apply(snap.exists()?snap.data():blank(date()),action,arg);
-    if(action!=='syncPublic')tx.set(ref,value);
-    tx.set(publicRef,projectQueue(value));
-  })),
+  write:(action,arg)=>guarded(async()=>{
+    // Calling is an announcement only; never starts a haircut or alters the queue.
+    const syncNotice=(opts)=>fs.runTransaction(db,async tx=>{
+      const qs=await tx.get(ref), ns=await tx.get(noticeRef);
+      const old=ns.exists()?ns.data():null;
+      const next=nextQueueNotice(qs.exists()?qs.data():blank(date()),old,opts);
+      if(next&&(!old||next.message!==old.message||next.expiresAt!==old.expiresAt))tx.set(noticeRef,next);
+      else if(!next&&old&&old.message?.startsWith('แจ้งคิวหน้าร้าน | '))tx.delete(noticeRef);
+    });
+    if(action==='callTicket'){await syncNotice({callId:arg});return}
+    // Keep the normal queue write independent, so an announcement error cannot block service.
+    await fs.runTransaction(db,async tx=>{
+      const snap=await tx.get(ref), value=apply(snap.exists()?snap.data():blank(date()),action,arg);
+      if(action!=='syncPublic')tx.set(ref,value);
+      tx.set(publicRef,projectQueue(value));
+    });
+    try{await syncNotice({action,arg})}catch(e){events.error(e,'noticeWrite');return {noticeWarning:true}}
+  }),
   post:(msg,input)=>guarded(()=>fs.setDoc(noticeRef,noticeData(msg,input))),
   clear:()=>guarded(()=>fs.deleteDoc(noticeRef)),backup,stamp:()=>revision(backup())
  };

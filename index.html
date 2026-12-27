@@ -225,6 +225,7 @@
 </style>
 <script defer src="./queue-analytics.js"></script>
 <link rel="stylesheet" href="./chat-rows.css?v=sakura-chat-20261227">
+<style>.queue-call-banner{border:1px solid #f2d198;background:linear-gradient(135deg,#fff8dd,#ffe5b3);color:#603d09;border-radius:20px;padding:14px 16px}.queue-call-banner strong{font-size:20px;display:block}.queue-contact{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}.queue-contact .contact-label{width:100%;font-weight:700;font-size:12px}.queue-contact a{flex:1;min-width:100px;min-height:40px;border-radius:12px;padding:8px;text-align:center;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;background:#fff2f7;color:#6b3550;border:1px solid #e9b5cf}.queue-contact a.line{background:#dff6e9;color:#135a39;border-color:#acd9bd}.chat-row.called .chat-main{border:2px solid #edb64f;background:linear-gradient(135deg,#fff8db,#ffe7bd)}.chat-row.skipped .chat-main{background:linear-gradient(135deg,#fff2d8,#f5dfb6);border-color:#e9c789}.chat-button.call-action{background:#fff0ba;color:#794b00}.chat-row.skipped .chat-status{white-space:normal;max-width:100px}.queue-held-label{margin:12px 0 4px;font-size:13px;color:#ffe2ab;font-weight:800}</style>
 </head>
 <body class="antialiased selection:bg-sakura-400 selection:text-ink-950">
 
@@ -332,7 +333,7 @@
   </nav>
 
   <script type="module">
-    import {connect} from './sakura-bridge.mjs?v=skip-20261226';
+    import {connect} from './sakura-bridge.mjs?v=call-20261227';
     import {preview,customerEntry} from './sakura-runtime.mjs';
     import {queueStartClock} from './queue-estimate.mjs?v=sakura-chat-20261227';
     import {createAtmosphere,atmospheres} from './atmosphere.mjs?v=sakura-chat-20261227';
@@ -358,7 +359,7 @@
       async function perform(task,label='บันทึกแล้ว') {
         if(role!=='barber'||!ready||working||!api) return;
         working=true;render();
-        try {await task();say(label);showToast(label);return true}
+        try {const result=await task();const message=result?.noticeWarning?label+' • แจ้งเตือนไม่สำเร็จ ลองซิงก์หน้าลูกค้า':label;say(message);showToast(message);return true}
         catch(e){say(e.message);showToast(e.message);return false}
         finally {working=false;render()}
       }
@@ -588,6 +589,11 @@
       function renderCustomerHtml() {
         const badge = getStatusBadge();
         const current = state.currentQueue;
+        const notice=state.announcement.queueNotice;
+        const validNotice=ready&&notice?.day===state.queueDay&&notice.day===new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format()&&notice.round===state.round?notice:null;
+        const held=(validNotice?.skipped||[]).filter(n=>n!==current?.number&&!state.waitingQueues.some(q=>q.number===n));
+        const called=(validNotice?.called||[]).filter(n=>n!==current?.number&&(held.includes(n)||state.waitingQueues.some(q=>q.number===n)));
+        const contactHtml=`<div class="queue-contact"><span class="contact-label">สอบถามคิวตัวเอง</span><a href="tel:0982819677">☎ 098-281-9677</a><a class="line" href="https://lin.ee/SHQxfwXu" target="_blank" rel="noopener noreferrer">LINE ร้าน</a></div><small>โทรหรือทักถามคิวได้ ไม่รับจองคิวออนไลน์</small>`;
         const remMin = getCurrentRemainingMinutes();
         const nextWait = state.waitingQueues.length > 0 ? remMin : 0;
         const nextQ = state.waitingQueues[0] || null;
@@ -599,25 +605,27 @@
             return String(q.number) === String(Number(query));
           });
 
-        const waitingRows = (current ? `
+        const activeRows = (current ? [{number:current.number,html:`
             <article class="chat-row serving">
               <button class="chat-main" data-chat-toggle="current" aria-expanded="${state.chatOpen==='current'}">
                 <span class="chat-avatar">#${current.number}<span class="chat-led green"></span></span>
                 <span class="chat-title"><strong>คิว #${current.number}</strong><small>กำลังให้บริการ</small></span>
                 <span class="chat-end"><b class="chat-status green-text">กำลังตัด</b><small>⌛ ${state.shopStatus==='PAUSED'?'พักกินข้าว':'เหลือ ~'+remMin+' นาที'}</small></span>
               </button>
-              ${state.chatOpen==='current'?'<div class="chat-detail">กำลังตัดผม · เวลาที่เหลือเป็นการประมาณ</div>':''}
-            </article>`:'') + filteredWaiting.map(q => `
-              <article class="chat-row waiting">
+              ${state.chatOpen==='current'?`<div class="chat-detail">กำลังตัดผม · เวลาที่เหลือเป็นการประมาณ${contactHtml}</div>`:''}
+            </article>`}]:[]).concat(filteredWaiting.map(q => ({number:q.number,html:`
+              <article class="chat-row waiting ${called.includes(q.number)?'called':''}">
                 <button class="chat-main" data-chat-toggle="wait-${q.number}" aria-expanded="${state.chatOpen==='wait-'+q.number}">
                   <span class="chat-avatar">#${q.number}<span class="chat-led amber"></span></span>
                   <span class="chat-title"><strong>คิว #${q.number}${q.isNext?' · ถัดไป':''}</strong><small>ก่อนหน้า ${q.ahead} คิว</small></span>
-                  <span class="chat-end"><b class="chat-status amber-text">รอคิว</b><small>⌛ ${state.shopStatus==='PAUSED'?'พักกินข้าว':'อีก ~'+Math.max(0,q.waitMin)+' นาที'}</small>${state.shopStatus==='PAUSED'||state.shopStatus==='UNKNOWN'?'':`<small class="eta-clock">ประมาณ ${queueStartClock(current,q.waitMin-remMin)}</small>`}</span>
+                  <span class="chat-end"><b class="chat-status amber-text">${called.includes(q.number)?'เรียกกลับร้าน':'รอคิว'}</b><small>⌛ ${state.shopStatus==='PAUSED'?'พักกินข้าว':'อีก ~'+Math.max(0,q.waitMin)+' นาที'}</small>${state.shopStatus==='PAUSED'||state.shopStatus==='UNKNOWN'?'':`<small class="eta-clock">ประมาณ ${queueStartClock(current,q.waitMin-remMin)}</small>`}</span>
                 </button>
-                ${state.chatOpen==='wait-'+q.number?`<div class="chat-detail">บัตรคิว #${q.number} · ก่อนหน้าคิวนี้ ${q.ahead} คิว<br>เวลารอเป็นการประมาณ ไม่ใช่เวลานัด</div>`:''}
+                ${state.chatOpen==='wait-'+q.number?`<div class="chat-detail">บัตรคิว #${q.number} · ก่อนหน้าคิวนี้ ${q.ahead} คิว<br>เวลารอเป็นการประมาณ ไม่ใช่เวลานัด${contactHtml}</div>`:''}
               </article>
-            `).join('') || '<div class="chat-empty">ยังไม่มีคิวที่รออยู่</div>';
+            `})));
 
+        const heldRows=held.map(n=>({number:n,html:`<article class="chat-row skipped ${called.includes(n)?'called':''}"><button class="chat-main" data-chat-toggle="held-${n}" aria-expanded="${state.chatOpen==='held-'+n}"><span class="chat-avatar">#${n}<span class="chat-led amber"></span></span><span class="chat-title"><strong>คิว #${n}</strong><small>กรุณารีบกลับมาที่ร้านและแจ้งช่าง</small></span><span class="chat-end"><b class="chat-status amber-text">${called.includes(n)?'ข้ามคิว • เรียกแล้ว':'ข้ามคิวชั่วคราว'}</b></span></button>${state.chatOpen==='held-'+n||called.includes(n)?`<div class="chat-detail">กรุณาแจ้งช่างเมื่อกลับถึงร้าน ไม่มีเวลารอที่แน่นอน${contactHtml}</div>`:''}</article>`}));
+        const allRows=activeRows.concat(heldRows).sort((x,y)=>x.number-y.number).map(x=>x.html).join('')||'<div class="chat-empty">ยังไม่มีคิวที่รออยู่</div>';
         return `
           <section class="view-frame space-y-6 fade-in" aria-label="หน้าลูกค้า">
             <!-- Website Hero Banner -->
@@ -680,6 +688,7 @@
               </div>
             ` : ''}
 
+            ${called.length||held.length?`<div class="queue-call-banner" role="status">${called.length?`<strong>🔔 เรียกคิว ${called.map(n=>'#'+n).join(', ')}</strong>`:''}${held.length?`<p class="font-bold">ข้ามคิวชั่วคราว ${held.map(n=>'#'+n).join(', ')}</p>`:''}<p>กรุณารีบกลับมาที่ร้านและแจ้งช่างเมื่อมาถึง</p>${contactHtml}</div>`:''}
             <!-- Main 2-Column Live Queue Dashboard -->
             <div id="custQueueSection" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
               <!-- Left Column (7 cols): Hero Queue Card + Store Info -->
@@ -780,7 +789,7 @@
                       ${state.waitingQueues.length}
                       <span class="text-xs font-semibold text-sakura-100">คิว</span>
                     </div>
-                    <div class="text-[10px] text-sakura-100/80 mt-1">ไม่รับจองคิวออนไลน์</div>
+                    <div class="text-[10px] text-sakura-100/80 mt-1">${held.length?'พักคิว '+held.length+' คิว (ไม่นับรวม)':'ไม่รับจองคิวออนไลน์'}</div>
                   </div>
                 </div>
 
@@ -793,7 +802,7 @@
                   <p class="text-xs text-sakura-100/85 mb-3">ดูคิวทั้งหมดตามเลขบนบัตร • แตะเพื่อดูรายละเอียด • เวลาเป็นการประมาณ ไม่ใช่เวลานัด</p>
 
                   <div class="space-y-2.5">
-                    ${waitingRows}
+                    ${allRows}
                   </div>
                 </div>
               </div>
