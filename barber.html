@@ -216,6 +216,7 @@
       min-height: 44px;
     }
   </style>
+<link rel="stylesheet" href="./chat-rows.css?v=sakura-chat-20261227">
 </head>
 <body class="antialiased selection:bg-sakura-400 selection:text-ink-950">
 
@@ -302,6 +303,7 @@
             <span id="petalDot" class="w-2 h-2 rounded-full bg-sakura-300"></span>
             <span>ซากุระ</span>
           </button>
+          <label class="atmosphere-picker"><span aria-hidden="true">☁</span><select id="extraAtmosphere" aria-label="เลือกบรรยากาศ"><option value="">บรรยากาศ</option><option value="rain">ฝนตก</option><option value="storm">ฝนฟ้าแลบ</option><option value="fireworks">พลุสีรุ้ง</option><option value="stars">ดาวประกาย</option><option value="off">ปิดทั้งหมด</option></select></label>
           <button id="toggleSnowBtn" type="button" title="เปิด/ปิดหิมะ" class="px-2.5 py-2 rounded-xl dark-btn text-xs font-medium flex items-center gap-1.5">
             <span id="snowDot" class="w-2 h-2 rounded-full bg-ink-600"></span>
             <span>❄️ หิมะ</span>
@@ -324,6 +326,8 @@
   <script type="module">
     import {connect} from './sakura-bridge.mjs?v=skip-20261226';
     import {preview,customerEntry} from './sakura-runtime.mjs';
+    import {queueStartClock} from './queue-estimate.mjs?v=sakura-chat-20261227';
+    import {createAtmosphere,atmospheres} from './atmosphere.mjs?v=sakura-chat-20261227';
     (function () {
       const role = 'barber';
       const STORAGE_KEY = 'sakura-petal-preference-v2';
@@ -338,9 +342,11 @@
         barberDraftName:'',barberDraftDuration:35,barberDraftAnnounce:'',barberDraftExpires:''};
       try {const pref=localStorage.getItem(STORAGE_KEY);if(pref!==null) state.petalsEnabled=pref==='1'; state.snowEnabled=localStorage.getItem(SNOW_KEY)==='1';if(state.snowEnabled)state.petalsEnabled=false}catch{}
       let pendingModalAction=null,toastTimer=null,api=null,loggedIn=false,ready=false,working=false;
+      state.extraMode='';try{const saved=localStorage.getItem('sakura-atmosphere-v1');if(atmospheres.includes(saved)||saved==='off'){state.extraMode=saved;state.petalsEnabled=false;state.snowEnabled=false;}}catch{}
+      if(matchMedia('(prefers-reduced-motion: reduce)').matches){state.petalsEnabled=false;state.snowEnabled=false;}
       const connection=document.getElementById('connection');
       const say = msg => {connection.textContent=(preview?'โหมดทดลอง • ไม่เชื่อมคิวจริง | ':'')+msg};
-      const saveState = () => {try{localStorage.setItem(STORAGE_KEY,state.petalsEnabled?'1':'0');localStorage.setItem(SNOW_KEY,state.snowEnabled?'1':'0')}catch{}};
+      const saveState = () => {try{localStorage.setItem(STORAGE_KEY,state.petalsEnabled?'1':'0');localStorage.setItem(SNOW_KEY,state.snowEnabled?'1':'0');localStorage.setItem('sakura-atmosphere-v1',state.extraMode||'')}catch{}};
       async function perform(task,label='บันทึกแล้ว') {
         if(role!=='barber'||!ready||working||!api) return;
         working=true;render();
@@ -575,56 +581,25 @@
       function renderBarberHtml() {
         const badge = getStatusBadge();
         const remMin = getCurrentRemainingMinutes();
-        const activeListHtml = (state.currentQueue || state.waitingQueues.length > 0)
-          ? `
-            <div class="space-y-2.5">
-              ${state.currentQueue ? `
-                <div class="p-3.5 rounded-2xl bg-sakura-400/18 border border-sakura-300/55 flex items-center justify-between gap-3">
-                  <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-11 h-11 rounded-xl bg-sakura-300 text-ink-950 font-display font-extrabold text-lg flex items-center justify-center shrink-0">
-                      ${state.currentQueue.number}
-                    </div>
-                    <div class="min-w-0">
-                      <div class="flex items-center gap-1.5 flex-wrap">
-                        <span class="text-sm font-bold text-white truncate">${escapeHtml(state.currentQueue.name)}</span>
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-400/25 text-emerald-200 border border-emerald-400/45">กำลังตัด</span>
-                      </div>
-                      <div class="text-xs text-sakura-100">ตั้งเวลา ${state.currentQueue.duration} นาที • เหลือ ~${remMin} นาที</div>
-                    </div>
-                  </div>
-                  <button type="button" data-action="finish-queue" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-extrabold shrink-0 transition">เสร็จแล้ว</button>
-                </div>
-              ` : ''}
-
-              ${state.waitingQueues.map((q, idx) => `
-                <div class="p-3.5 rounded-2xl bg-ink-900/90 border border-sakura-300/28 flex flex-wrap items-center justify-between gap-2.5">
-                  <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-10 h-10 rounded-xl bg-ink-800 border border-sakura-300/40 text-white font-display font-extrabold text-sm flex items-center justify-center shrink-0">
-                      ${q.number}
-                    </div>
-                    <div class="min-w-0">
-                      <div class="text-sm font-bold text-white truncate">
-                        ${escapeHtml(q.name)}
-                        ${idx === 0 ? `<span class="ml-1.5 px-2 py-0.5 rounded-full bg-sakura-300 text-ink-950 text-[10px] font-extrabold">ถัดไป</span>` : ''}
-                      </div>
-                      <div class="text-[11px] text-sakura-100/85">ตัด ${q.duration} นาที • รอ ~${getWaitMinutesForIndex(idx)} นาที</div>
-                    </div>
-                  </div>
-                  <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" ${!state.currentQueue?"":"disabled"} data-action="start-q" data-num="${q.id}" class="px-2.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:opacity-40 text-white text-[11px] font-bold shadow-sm transition">ตัดเลย</button>
-                    <button type="button" data-action="skip-waiting" data-num="${q.id}" class="px-2.5 py-2 rounded-xl bg-amber-500/25 border border-amber-400/60 text-amber-100 text-[11px] font-bold">ข้ามคิว</button>
-                    
-                    <button type="button" data-action="del-q" data-num="${q.id}" class="px-2 py-1.5 rounded-xl bg-rose-500/25 hover:bg-rose-500/40 text-rose-100 border border-rose-400/55 text-[11px] font-semibold transition" title="ลบคิว">
-                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                    </button>
-                  </div>
-                </div>
-              `).join('')}
-            </div>
-          `
-          : `<div class="py-10 text-center rounded-2xl bg-ink-900/65 border border-dashed border-sakura-300/35 text-sakura-100/85 text-xs">
-               ไม่มีคิวที่กำลังตัดหรือรออยู่
-             </div>`;
+        const activeListHtml = (state.currentQueue || state.waitingQueues.length)
+          ? [
+            ...(state.currentQueue ? [{...state.currentQueue,status:'serving',wait:remMin}] : []),
+            ...state.waitingQueues.map((q,idx)=>({...q,status:'waiting',next:idx===0,wait:getWaitMinutesForIndex(idx)}))
+          ].map(q=>`
+            <article class="chat-row ${q.status}">
+              <button class="chat-main" data-chat-toggle="${q.id}" aria-expanded="${state.chatOpen===String(q.id)}">
+                <span class="chat-avatar">#${q.number}<span class="chat-led ${q.status==='serving'?'green':'amber'}"></span></span>
+                <span class="chat-title"><strong>${escapeHtml(q.name||'ลูกค้าไม่ระบุชื่อ')}${q.next?' · ถัดไป':''}</strong><small>คิว #${q.number} · ตัด ${q.duration} นาที</small></span>
+                <span class="chat-end"><b class="chat-status ${q.status==='serving'?'green-text':'amber-text'}">${q.status==='serving'?'กำลังตัด':'รอคิว'}</b><small>⌛ ${state.shopStatus==='PAUSED'?'พักกินข้าว':(q.status==='serving'?'เหลือ ':'อีก ')+'~'+Math.max(0,q.wait)+' นาที'}</small>${q.status==='waiting'&&state.shopStatus!=='PAUSED'&&state.shopStatus!=='UNKNOWN'?`<small class="eta-clock">ประมาณ ${queueStartClock(state.currentQueue,q.wait-remMin)}</small>`:''}</span>
+              </button>
+              ${state.chatOpen===String(q.id)?`<div class="chat-detail"><div class="chat-controls">
+                ${q.status==='serving'?'<button type="button" data-action="finish-queue" class="chat-button green-action">ตัดเสร็จ</button>':`
+                <button type="button" data-action="start-q" data-num="${q.id}" ${state.currentQueue?'disabled':''} class="chat-button pink-action">ตัดเลย</button>
+                <button type="button" data-action="skip-waiting" data-num="${q.id}" class="chat-button amber-action">ข้ามคิว</button>
+                <button type="button" data-action="del-q" data-num="${q.id}" class="chat-button neutral-action">ยกเลิก</button>`}
+              </div></div>`:''}
+            </article>`).join('')
+          : '<div class="chat-empty">ไม่มีคิวที่กำลังตัดหรือรออยู่</div>';
 
         return `
           <section class="view-frame space-y-5 fade-in" aria-label="หน้าช่าง">
@@ -748,9 +723,9 @@
                     </span>
                   </div>
 
-                  <p class="text-xs text-sakura-100/85">ลูกค้ายังไม่มา กดข้ามคิว • เลือกคนที่มาถึงแล้วกดตัดเลย • คิวที่ข้ามกลับมา กดกลับมาแล้ว</p>
+                  <p class="text-xs text-sakura-100/85">แตะรายการคิวเพื่อดูปุ่มตัดเลย ข้ามคิว หรือตัดเสร็จ • คิวที่ข้ามกลับมา กดกลับมาแล้ว</p>
                   ${activeListHtml}
-                  ${state.skippedQueues.map(q=>`<div class="p-2 rounded-xl dark-btn text-xs">ข้ามคิว #${q.number} <button type="button" data-action="restore" data-num="${q.id}" class="px-3 py-2 text-sakura-200">กลับมาแล้ว</button></div>`).join('')}
+                   ${state.skippedQueues.map(q=>`<article class="chat-row skipped"><button class="chat-main" data-chat-toggle="skip-${q.id}" aria-expanded="${state.chatOpen==='skip-'+q.id}"><span class="chat-avatar">#${q.number}<span class="chat-led gray"></span></span><span class="chat-title"><strong>${escapeHtml(q.name||'ลูกค้าไม่ระบุชื่อ')}</strong><small>คิว #${q.number}</small></span><span class="chat-end"><b class="chat-status gray-text">ข้ามคิว</b><small>รอเรียกคืน</small></span></button>${state.chatOpen==='skip-'+q.id?`<div class="chat-detail"><button type="button" data-action="restore" data-num="${q.id}" class="chat-button pink-action">กลับมาแล้ว</button></div>`:''}</article>`).join('')}
                 </div>
 
             </div>
@@ -810,6 +785,7 @@
       }
 
       function updateTabStyles(){
+        document.getElementById('extraAtmosphere').value=state.extraMode||'';
         const button=document.getElementById('togglePetalsBtn');
         button.setAttribute('aria-pressed',String(state.petalsEnabled));
         const dot=document.getElementById('petalDot');
@@ -926,6 +902,7 @@
       }
 
       function bindDynamicEvents() {
+        document.querySelectorAll("[data-chat-toggle]").forEach(btn=>btn.addEventListener("click",()=>{const id=btn.dataset.chatToggle;state.chatOpen=state.chatOpen===id?null:id;render()}));
         const searchEl = document.getElementById('customerSearchInput');
         if (searchEl) {
           searchEl.addEventListener('input', (e) => {
@@ -1060,19 +1037,21 @@
       }
 
       document.getElementById('togglePetalsBtn').addEventListener('click', () => {
-        state.petalsEnabled = !state.petalsEnabled;
+        state.extraMode='';state.petalsEnabled = !state.petalsEnabled;
         if(state.petalsEnabled) state.snowEnabled=false;
         saveState();
         updateTabStyles();
         showToast(state.petalsEnabled ? 'เปิดซากุระและประกายแสงแล้ว' : 'ปิดซากุระแล้ว');
       });
       document.getElementById('toggleSnowBtn').addEventListener('click', () => {
-        state.snowEnabled = !state.snowEnabled;
+        state.extraMode='';state.snowEnabled = !state.snowEnabled;
         if(state.snowEnabled) state.petalsEnabled=false;
         saveState();
         updateTabStyles();
         showToast(state.snowEnabled ? 'เปิดหิมะโปรยแล้ว' : 'ปิดหิมะแล้ว');
       });
+
+      document.getElementById('extraAtmosphere').addEventListener('change',e=>{state.extraMode=e.target.value;state.petalsEnabled=false;state.snowEnabled=false;saveState();updateTabStyles();showToast(state.extraMode==='off'?'ปิดบรรยากาศทั้งหมดแล้ว':'เปลี่ยนบรรยากาศแล้ว')});
 
       // Live clock updater every 1s
       setInterval(() => {
@@ -1091,6 +1070,7 @@
       // Falling Sakura Petals Animation (Canvas)
       const canvas = document.getElementById('sakuraCanvas');
       const ctx = canvas.getContext('2d');
+      const atmosphere=createAtmosphere(canvas,ctx);
       let petals = [];
       let rafId = null;
 
@@ -1234,6 +1214,7 @@
             drawSparkle(sp);
           }
         }
+        atmosphere.draw(state.extraMode);
         rafId = requestAnimationFrame(animatePetals);
       }
 
