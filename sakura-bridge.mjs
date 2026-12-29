@@ -2,7 +2,7 @@ import {preview} from './sakura-runtime.mjs';
 import {blank, nextTicket, waiting, transition} from './queue-owner.mjs?v=skip-20261226';
 import {projectQueue, asLocalQueue} from './queue-public.mjs';
 import {parseAnnouncement, parseBangkokInput, bangkokInput} from './queue-announcement.mjs';
-import {readQueueNotice,nextQueueNotice} from './queue-notice.mjs?v=call-20261227';
+import {readQueueNotice,nextQueueNotice} from './queue-notice.mjs?v=atomic-20261229';
 const date = () => new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format();
 const row = x => ({id:x.n,number:Number(x.ticket??x.n),name:x.nickname??'',duration:Number(x.minutes)||35,startedAt:Number(x.startedAt)||0});
 const emptyAnnouncement = () => ({active:false,text:'',expires:''});
@@ -100,18 +100,30 @@ export async function connect(role, events) {
       const old=ns.exists()?ns.data():null;
       const next=nextQueueNotice(qs.exists()?qs.data():blank(date()),old,opts);
       if(next&&(!old||next.message!==old.message||next.expiresAt!==old.expiresAt))tx.set(noticeRef,next);
-      else if(!next&&old&&old.message?.startsWith('แจ้งคิวหน้าร้าน | '))tx.delete(noticeRef);
+      else if(!next&&old&&(opts.ordinaryOverride!==undefined||old.message?.startsWith('แจ้งคิวหน้าร้าน | ')))tx.delete(noticeRef);
     });
     if(action==='callTicket'){await syncNotice({callId:arg});return}
-    // Keep the normal queue write independent, so an announcement error cannot block service.
+    // Commit queue and its public skipped/called projection atomically.
     await fs.runTransaction(db,async tx=>{
-      const snap=await tx.get(ref), value=apply(snap.exists()?snap.data():blank(date()),action,arg);
+      const snap=await tx.get(ref), ns=await tx.get(noticeRef);
+      const value=apply(snap.exists()?snap.data():blank(date()),action,arg);
+      const old=ns.exists()?ns.data():null;
+      const next=nextQueueNotice(value,old,{action,arg});
       if(action!=='syncPublic')tx.set(ref,value);
       tx.set(publicRef,projectQueue(value));
+      if(next&&(!old||next.message!==old.message||next.expiresAt!==old.expiresAt))tx.set(noticeRef,next);
+      else if(!next&&old&&old.message?.startsWith('แจ้งคิวหน้าร้าน | '))tx.delete(noticeRef);
     });
-    try{await syncNotice({action,arg})}catch(e){events.error(e,'noticeWrite');return {noticeWarning:true}}
   }),
-  post:(msg,input)=>guarded(()=>fs.setDoc(noticeRef,noticeData(msg,input))),
-  clear:()=>guarded(()=>fs.deleteDoc(noticeRef)),backup,stamp:()=>revision(backup())
+  post:(msg,input)=>guarded(()=>fs.runTransaction(db,async tx=>{
+    const qs=await tx.get(ref),ns=await tx.get(noticeRef);
+    const next=nextQueueNotice(qs.exists()?qs.data():blank(date()),ns.exists()?ns.data():null,{ordinaryOverride:noticeData(msg,input)});
+    if(next)tx.set(noticeRef,next);else if(ns.exists())tx.delete(noticeRef);
+  })),
+  clear:()=>guarded(()=>fs.runTransaction(db,async tx=>{
+    const qs=await tx.get(ref),ns=await tx.get(noticeRef);
+    const next=nextQueueNotice(qs.exists()?qs.data():blank(date()),ns.exists()?ns.data():null,{ordinaryOverride:null});
+    if(next)tx.set(noticeRef,next);else if(ns.exists())tx.delete(noticeRef);
+  })),backup,stamp:()=>revision(backup())
  };
 }

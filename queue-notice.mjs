@@ -16,8 +16,8 @@ export function readQueueNotice(raw,now=Date.now()){
  if(i>=0){const tail=raw.message.slice(i+sep.length); const e=tail.indexOf('\n');const expiry=Number(tail.slice(0,e));if(e>=0&&Number.isSafeInteger(expiry)&&expiry>now)ordinary={message:tail.slice(e+1),expiresAt:expiry}}
  return {ordinary,queue:day===queueDay(now)?{day,round,skipped:numbers(skip[1]),called:numbers(call[1])}:null};
 }
-export function nextQueueNotice(state,raw,{callId=null,clearCall=false,action='',arg=null,now=Date.now()}={}){
- const prev=readQueueNotice(raw,now), ordinary=prev.ordinary;
+export function nextQueueNotice(state,raw,{callId=null,clearCall=false,action='',arg=null,ordinaryOverride=undefined,now=Date.now()}={}){
+ const prev=readQueueNotice(raw,now), ordinary=ordinaryOverride===undefined?prev.ordinary:ordinaryOverride;
  if(state.day!==queueDay(now)){if(callId!==null)throw Error('ข้อมูลคิวเป็นวันก่อน');return ordinary}
  const round=Number(state.round??1), active=state.items.filter(x=>['waiting','skipped'].includes(x.state)&&(x.round??1)===round);
  const ticket=x=>Number(x.ticket??x.n);

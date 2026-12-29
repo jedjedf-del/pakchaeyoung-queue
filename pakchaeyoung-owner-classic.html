@@ -532,16 +532,22 @@ const firebase=initializeApp(demo ? {apiKey:'demo-key',projectId:'demo-pakchaeyo
 if(demo){connectAuthEmulator(auth,'http://127.0.0.1:9099');connectFirestoreEmulator(db,'127.0.0.1',8080);}
 // ใช้เอกสารกลางหนึ่งฉบับสำหรับร้าน เพื่อไม่ชนกับเอกสารทดสอบเดิมใน collection queues
 import {projectQueue} from './queue-public.mjs';
+import {nextQueueNotice,readQueueNotice} from './queue-notice.mjs?v=atomic-20261229';
 import {reconcilePublicQueue} from './queue-reconcile.mjs';
 import {blank as blankForDay,nextTicket,canStartRound,waiting,transition} from './queue-owner.mjs';
 const ref=doc(db,'shopQueue','main');
 const publicRef=doc(db,'shopQueuePublic','main');
 import {ANNOUNCEMENT_COLLECTION,ANNOUNCEMENT_ID,bindAnnouncementEditor} from './queue-announcement.mjs';
 const announcementRef=doc(db,ANNOUNCEMENT_COLLECTION,ANNOUNCEMENT_ID);
+async function editOrdinary(ordinaryOverride){return runTransaction(db,async tx=>{
+ const qs=await tx.get(ref), ns=await tx.get(announcementRef);
+ const next=nextQueueNotice(qs.exists()?qs.data():blank(), ns.exists()?ns.data():null,{ordinaryOverride});
+ if(next)tx.set(announcementRef,next);else if(ns.exists())tx.delete(announcementRef);
+})}
 bindAnnouncementEditor({
-  subscribe:(next,error)=>onSnapshot(announcementRef,s=>next(s.exists()?s.data():null),error),
+  subscribe:(next,error)=>onSnapshot(announcementRef,s=>next(readQueueNotice(s.exists()?s.data():null).ordinary),error),
   authWatch:callback=>onAuthStateChanged(auth,callback),
-  save:data=>setDoc(announcementRef,data), remove:()=>deleteDoc(announcementRef),
+  save:data=>editOrdinary(data), remove:()=>editOrdinary(null),
   get:id=>document.getElementById(id)
 });
 const $=id=>document.getElementById(id);const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -606,10 +612,13 @@ for(const b of document.querySelectorAll('#app button'))b.disabled=busy||!connec
 $('newRound').disabled=busy||!connected||s.day!==today()||!canStartRound(s);
 }
 async function act(type,arg){if(busy||!connected)return;busy=true;render();try{await runTransaction(db,async tx=>{
-const snap=await tx.get(ref);
+const snap=await tx.get(ref), ns=await tx.get(announcementRef);
 const s=transition(snap.exists()?snap.data():null,type,arg,today());
+const old=ns.exists()?ns.data():null, next=nextQueueNotice(s,old,{action:type,arg});
 if(type!=='syncPublic')tx.set(ref,s);
 tx.set(publicRef,projectQueue(s));
+if(next&&(!old||next.message!==old.message||next.expiresAt!==old.expiresAt))tx.set(announcementRef,next);
+else if(!next&&old?.message?.startsWith('แจ้งคิวหน้าร้าน | '))tx.delete(announcementRef);
 });if(type==='issue')$('nickname').value='';notice('เชื่อมต่อแล้ว • บันทึกคิวสำเร็จ');}catch(e){notice('ทำรายการไม่สำเร็จ: '+e.message,true);alert('ทำรายการไม่สำเร็จ: '+e.message)}finally{busy=false;render()}}
 $('signin').onclick=async()=>{try{notice('กำลังเข้าสู่ระบบ...');await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value);$('password').value='';}catch(e){notice('เข้าสู่ระบบไม่สำเร็จ: '+e.message,true)}};
 $('signout').onclick=()=>signOut(auth);
